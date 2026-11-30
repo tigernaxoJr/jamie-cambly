@@ -36,8 +36,16 @@
   "additionalProperties": false,
   "properties": {
     "activeSessionId": {
-      "format": "uuid",
-      "type": "string"
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "compactTokens": {
       "anyOf": [
@@ -72,12 +80,23 @@
         "$ref": "#/$defs/SystemSession"
       },
       "type": "array"
+    },
+    "connectedProviders": {
+      "items": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
-    "activeSessionId",
-    "sessions"
+    "sessions",
+    "connectedProviders"
   ],
-  "title": "SystemSessions",
+  "title": "SystemSessionsView",
   "type": "object"
 }

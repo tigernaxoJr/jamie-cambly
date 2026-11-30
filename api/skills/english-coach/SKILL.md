@@ -141,7 +141,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 ## 6. 工作流 F：「複習指定的課」
 
-工作台的「📚 課程」頁讓家長選一課來複習。選的不是剛上完的課（也不是下一堂）時，家長會複製這個指令，請你替**那一課**備齊完整複習劇集。
+工作台的「📚 課程」清單讓家長選一課進去，課內有「📖 萃取課綱」與「🎬 複習」兩面。選的不是剛上完的課（也不是下一堂）時，家長會複製這個指令，請你替**那一課**備齊完整複習劇集。
 
 1. 取得該課全部目標：
    ```bash
@@ -164,7 +164,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 2. 做完回報（工作台會顯示給家長看）：
    ```bash
    aoa-english requests done <workspace> <requestId> --message "備好 2 集甜點劇集"
-   aoa-english requests done <workspace> <requestId> --failed --message "課綱還沒確認，請先在「📚 課程」確認"
+   aoa-english requests done <workspace> <requestId> --failed --message "課綱還沒確認，請先到這一課的「📖 萃取課綱」確認"
    ```
    訊息用一句家長看得懂的中文。做不到（例如課綱未確認、需要重新登入 Cambly）就用 `--failed` 說明原因，不要卡住。
 3. 「處理工作台的待辦」：重複 1～2 直到 `requests next` 說沒有待辦，然後停。

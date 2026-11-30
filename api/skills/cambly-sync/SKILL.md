@@ -78,7 +78,7 @@ aoa-english cambly sync <workspace> --lesson-plan-ids <ID1>,<ID2>
 aoa-english cambly status <workspace>
 ```
 
-`sync` 與 `status` 都會把整個課程的目錄（每一課的 `lessonPlanId`、第幾課、標題）寫進 `.aoa/cambly-status.json` 的 `courseLessons`，工作台的「📚 課程」頁靠它列出還沒下載的課。標題會保留，之後只有新出現的課才多打一次 API。家長在工作台挑了一堂還沒下載的課時，會給你 `--lesson-plan-ids <ID>` 的指令。
+`sync` 與 `status` 都會把整個課程的目錄（每一課的 `lessonPlanId`、第幾課、標題）寫進 `.aoa/cambly-status.json` 的 `courseLessons`，工作台的「📚 課程」清單（分頁顯示）靠它列出還沒下載的課。標題會保留，之後只有新出現的課才多打一次 API。家長在工作台挑了一堂還沒下載的課時，會給你 `--lesson-plan-ids <ID>` 的指令。
 
 ### 底層資料階層與同步規則（由本機 CLI 執行）
 
@@ -122,4 +122,4 @@ aoa-english cambly status <workspace>
    ```
    CLI 會把新目標以 `seen` 併入熟練度，既有項目只追加 `lessonPlanIds`，不重設進度。
 6. 執行 `aoa-english validate <workspace>`，修正所有錯誤（並檢視相似 grammar ID 的警告）。
-7. 告訴使用者：「新課綱已完整萃取完成（共收錄 X 個詞彙／片語、Y 個句型），請家長在工作台的『📚 課程』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。
+7. 告訴使用者：「新課綱已完整萃取完成（共收錄 X 個詞彙／片語、Y 個句型），請家長在工作台的『📚 課程』清單點進這一課，在『📖 萃取課綱』確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。
