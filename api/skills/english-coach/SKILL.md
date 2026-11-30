@@ -1,6 +1,6 @@
 ---
 name: english-coach
-description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集。
+description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集，以及「預習下一堂」在上課前先聽過新單字。
 ---
 
 # AOA English Coach — Agent 操作指引
@@ -108,3 +108,23 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - 哪些目標升級了
    - 備好了哪幾集
    - 是否有待家長確認的課綱或興趣建議
+
+---
+
+## 5. 工作流 E：「預習下一堂」（上課前先聽過）
+
+當使用者說「預習」「預習下一堂」（或工作台複製來的同等指令）時，替**下一堂 Cambly 課**（`meta.json` 的 `role: "preview"`）備 1 集輕量的預習劇集。目的是讓孩子上課前先在故事裡**聽過、看過**這些字，上課時不陌生；不是提前把課上完。
+
+1. 取得目標：
+   ```bash
+   aoa-english plan-targets <workspace> --preview
+   ```
+   目標全部來自預習課（輸出 `"focus": "preview"`、`source: "preview_lesson"`），同樣只用家長已確認的課綱。若提示「沒有預習課」，先依 [cambly-sync](../cambly-sync/SKILL.md) 同步；若提示「尚未經家長確認」，請家長先在工作台確認。
+2. 依**工作流 B** 編排，但做得更輕：
+   - **4～6 個回合、約 5 分鐘**，以 `listen` 回合和「二選一」的 `speak_or_choose` 為主，讓孩子用點選也能過關。
+   - 每個目標至少在兩個回合的台詞裡**自然出現兩次以上**，並寫好 `keywords` 與 `hintZh`，讓孩子靠聽和畫面猜出意思。
+   - 鷹架照 `plan-targets` 的建議（新字通常是 `level 1`，有起手式可點），不要求孩子說出完整句。
+   - 收尾的 `closingMission` 用「在生活中**找到**」而不是「說出」（例如：「今天在家裡找一樣水果，指著它說出英文名字」）。
+   - 劇集 `title` 加上「預習」字樣（例如「🔭 預習：…」），讓家長和孩子在劇集列表一眼分得出來。
+3. 執行 `aoa-english validate <workspace>`。孩子練完後照**工作流 C** 寫回饋並套用：預習時聽懂的字一樣可以從 `seen` 升到 `understood`，上完課回來的複習劇集就會從下一個階段接著練。
+4. 更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了哪一集、預習了哪幾個字。
