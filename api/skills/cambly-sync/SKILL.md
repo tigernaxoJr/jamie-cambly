@@ -78,6 +78,8 @@ aoa-english cambly sync <workspace> --lesson-plan-ids <ID1>,<ID2>
 aoa-english cambly status <workspace>
 ```
 
+`sync` 與 `status` 都會把整個課程的目錄（每一課的 `lessonPlanId`、第幾課、標題）寫進 `.aoa/cambly-status.json` 的 `courseLessons`，工作台的「📚 課程」頁靠它列出還沒下載的課。標題會保留，之後只有新出現的課才多打一次 API。家長在工作台挑了一堂還沒下載的課時，會給你 `--lesson-plan-ids <ID>` 的指令。
+
 ### 底層資料階層與同步規則（由本機 CLI 執行）
 
 1. **查詢報名進度（Enrollments）**  
@@ -88,7 +90,7 @@ aoa-english cambly status <workspace>
    → 取得有序的 `lessonPlanIds`，定位 `nextLessonId` 與其前一堂（複習課）。
 3. **查詢單課計畫（Lesson Plans）**  
    `GET https://www.cambly.com/api/lesson_plans?ids[]={LESSON_PLAN_ID}&viewAs=parent`  
-   → 取得 `title` 與 `lessonModuleIds`。
+   → 取得 `title` 與 `lessonModuleIds`。課程目錄（`courseLessons`）只取 `title`，已知的標題不重抓。
    - **必做過濾**：剔除已知不含圖片且會回傳 `403 Forbidden` 的白板模板模組 ID `5bc91ec2cb6a3725665a8363`。
 4. **下載投影片圖片（Modules）**  
    `GET https://d1s7uzmy2792nq.cloudfront.net/{MODULE_ID}`  

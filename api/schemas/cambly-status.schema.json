@@ -2,6 +2,32 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "cambly-status.schema.json",
   "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "CourseLesson": {
+      "additionalProperties": false,
+      "description": "One lesson of the active Cambly course, synced or not (its slides only arrive with `cambly sync`).",
+      "properties": {
+        "lessonPlanId": {
+          "pattern": "^[A-Za-z0-9]+$",
+          "type": "string"
+        },
+        "lessonIndex": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "title": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lessonPlanId",
+        "lessonIndex"
+      ],
+      "title": "CourseLesson",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "description": "cambly-status.json — non-secret Cambly login/sync state (CLI writes). Never contains the session.",
   "properties": {
@@ -63,6 +89,12 @@
         }
       ],
       "default": null
+    },
+    "courseLessons": {
+      "items": {
+        "$ref": "#/$defs/CourseLesson"
+      },
+      "type": "array"
     }
   },
   "title": "CamblyStatus",
