@@ -5,7 +5,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 # AOA English Coach — Agent 操作指引
 
-> 給任何能讀寫檔案與執行本機指令的 Coding Agent。
+> 給任何能讀寫檔案與執行本機指令的 Coding Agent。尚未安裝 CLI 或還沒有學生工作區時，先依 [aoa-setup](../aoa-setup/SKILL.md) 替家長完成首次設定。
 > 所有學生資料、課程與錄音都**儲存**在本機工作資料夾（SSOT），本系統沒有任何第三方教學後端。但你讀到的內容會隨推論傳給使用者選用的 LLM 供應商，因此請遵守下方的資料最小化原則。
 
 ---

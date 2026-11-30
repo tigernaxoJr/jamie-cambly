@@ -31,12 +31,12 @@ description: 取得與同步 Cambly 課程資料與投影片的 AOA 技能。包
 
 ## 2. 取得並持久保存 Cambly `session`（初次或 401 過期時）
 
-提供兩種方式，優先使用方式 A；若使用者未安裝 Playwright 或手邊已有 `session`，改用方式 B。兩種方式都**需要使用者本人在宿主機操作**（Docker 容器內沒有 GUI）。
+提供兩種方式，優先使用方式 A；若使用者手邊已有 `session` 或不想用登入視窗，改用方式 B。方式 A 由**你執行指令、家長在視窗裡登入**；方式 B 必須由家長自己在終端機操作。兩者都要在宿主機進行（Docker 容器內沒有 GUI）。
 
 ### 方式 A：Playwright 一次性視窗登入（推薦，免開 F12）
 
-1. 確認本機 `backend/.venv` 已安裝 `cambly-login` 選配（`playwright`）。尚未安裝時先取得使用者同意後安裝。
-2. 執行本機指令：
+1. 確認本機 `backend/.venv` 已安裝 `cambly-login` 選配（`playwright`）。尚未安裝時先取得使用者同意後安裝（完整安裝流程見 [aoa-setup](../aoa-setup/SKILL.md)）。
+2. 先告訴家長「我要開 Cambly 登入視窗，請在視窗裡登入」，再由你執行（指令最多等待 10 分鐘：用背景執行或把逾時設為 11 分鐘以上，不要提早中止）：
    ```bash
    aoa-english cambly login <workspace>
    ```
@@ -95,7 +95,7 @@ aoa-english cambly status <workspace>
    → 存為 `<workspace>/lessons/L<lessonIndex>-<lessonPlanId>/slides/01.jpg`, `02.jpg`...，並寫入 `meta.json`（含 `role: "review" | "preview"`）。資料夾名稱由 ID 決定，課名改變也不會產生重複資料夾。
    - **視覺 Token 優化**：若單課投影片超過 25 張且已安裝 `collage` 選配，CLI 另產標記頁碼的 2x2 拼圖於 `slides/collages/`。
 5. **錯誤處理**：
-   - 若 API 回傳 `401 Unauthorized` 或尚未登入（CLI 結束碼 `3`）：CLI 自動將 `.aoa/cambly-status.json` 更新為 `"state": "expired"` 並停止同步；你只需通知使用者回到第 2 節重新登入一次。
+   - 若 API 回傳 `401 Unauthorized` 或尚未登入（CLI 結束碼 `3`）：CLI 自動將 `.aoa/cambly-status.json` 更新為 `"state": "expired"` 並停止同步；依第 2 節方式 A 重新開一次登入視窗，請家長在視窗中登入。
    - 已下載過的 `slides/` 具備本地快取，重複同步時略過已存在的圖片檔。
 
 ---

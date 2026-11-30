@@ -7,14 +7,17 @@ the local CLI `aoa-english` enforces every rule.
 
 ## What you need
 
-- The student's **workspace folder** on this computer (the parent opened it in the workbench).
-- The CLI: `aoa-english` from the project's `backend/` (`python -m venv .venv && pip install -e backend`).
-  Run `aoa-english status <workspace>` first to see what is pending.
+- The student's **workspace folder** on this computer and the CLI `aoa-english` (project `backend/`).
+- **Nothing installed yet?** Do it for the parent: follow [skills/aoa-setup/SKILL.md](skills/aoa-setup/SKILL.md)
+  (clone + install the CLI, create the workspace, open the one-time Cambly login window, first sync). The
+  parent only logs in to Cambly in that window and picks the folder in the workbench.
+- Run `aoa-english status <workspace>` first to see what is pending.
 
 ## Skills (read before acting)
 
 | Task | Skill |
 | :--- | :--- |
+| First-time setup / repair (install, workspace, Cambly login) | [skills/aoa-setup/SKILL.md](skills/aoa-setup/SKILL.md) |
 | Sync Cambly slides and extract `curriculum.json` | [skills/cambly-sync/SKILL.md](skills/cambly-sync/SKILL.md) |
 | Write episodes, post-practice feedback, "回顧並備課" | [skills/english-coach/SKILL.md](skills/english-coach/SKILL.md) |
 
@@ -38,7 +41,8 @@ the local CLI `aoa-english` enforces every rule.
 ## Exit codes
 
 `0` ok · `1` error · `2` some feedback proposals rejected (fix and rerun — safe) · `3` Cambly login
-needed (ask the user to run `aoa-english cambly login <workspace>` themselves).
+needed: run `aoa-english cambly login <workspace>` yourself (in the background — it waits up to 10 min);
+it opens a one-time browser window where the **parent** logs in. You never see the session.
 
 Tell the workbench what you are doing by writing `.aoa/activity.json`
 (`{ "message": "…", "waitingForUser": false, "step": "plan_episode", "updatedAt": "…" }`).

@@ -1,0 +1,96 @@
+---
+name: aoa-setup
+description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長只說一句「幫我設定 AOA English，孩子暱稱是 X」，Agent 就完成取得並安裝本機 CLI、建立學生工作區、加上憑證拒讀規則、開啟 Cambly 一次性登入視窗、首次同步與萃取課綱，最後只請家長在工作台選資料夾、填興趣、確認課綱。每一步都可重複執行，也可用來修復壞掉的安裝。
+---
+
+# AOA Setup — 首次設定（Agent 代勞）
+
+家長只需要親自做**兩件只有本人能做的事**，其餘都由你完成：
+
+1. **在你開出的 Cambly 視窗裡登入**（帳密／Google／驗證碼都由家長本人操作，不要代填）。
+2. **在工作台按「開啟工作資料夾」選資料夾**（瀏覽器安全限制：網頁無法自己開啟本機資料夾）。
+
+每一步都是冪等的：中途失敗或重新執行時，已完成的步驟會被略過，不會覆蓋學生資料。
+
+---
+
+## 0. 原則（必讀）
+
+1. 安全規則同 [cambly-sync](../cambly-sync/SKILL.md) §0 與 [english-coach](../english-coach/SKILL.md) §0：**不尋找、不讀取、不列出、不印出 Cambly 憑證**；不請家長把 session 貼進對話。
+2. **開始前只問一次**，之後不要逐步打斷：
+   - 孩子的**暱稱**（不要全名）。
+   - 工作區位置：直接提出預設值（見 §3），家長沒意見就用預設值。
+   - **一次說明並取得安裝同意**：「我會在專案的 `.venv` 安裝 `pydantic`、`httpx`、`playwright`（登入視窗用）與 `pillow`（投影片拼圖用），不會動到系統的 Python；登入視窗優先使用電腦上已安裝的 Chrome／Edge。」
+3. 只有在 Python 3.12+ 不存在、需要用系統套件管理器安裝時，才再單獨取得同意。
+4. 進行中更新 `<workspace>/.aoa/activity.json`（工作區建立之後），讓工作台顯示你正在做什麼。
+
+下文以 `<APP>` 表示原始碼資料夾、`<WS>` 表示學生工作區、`<AOA>` 表示 CLI 執行檔：
+- Windows：`<APP>/backend/.venv/Scripts/aoa-english.exe`
+- macOS／Linux：`<APP>/backend/.venv/bin/aoa-english`
+
+---
+
+## 1. 取得 CLI 原始碼（`<APP>`）
+
+- 目前工作目錄若已是本專案（同時有 `AGENTS.md` 與 `backend/pyproject.toml`）→ `<APP>` 就是它。
+- 否則使用 `~/aoa-english/app`：
+  - 不存在 → `git clone https://github.com/tigernaxoJr/jamie-cambly-repo.git ~/aoa-english/app`
+  - 已存在 → `git -C ~/aoa-english/app pull --ff-only`
+  - clone 因權限失敗 → 告訴家長需要這個 repo 的存取權（或改用 SSH：`git@github.com:tigernaxoJr/jamie-cambly-repo.git`），然後停止。
+
+## 2. 安裝 CLI
+
+1. 找 **3.12 或更新**的 Python（3.13、3.14 都可以，不要只找 3.12）：Windows 依序試 `py -3 --version`、`python --version`；macOS／Linux 試 `python3 --version`。版本低於 3.12 視同找不到。
+   - 找不到 → 取得同意後安裝（Windows：`winget install -e --id Python.Python.3.12`；macOS：`brew install python@3.12`；Linux 用發行版套件管理器），或改用已安裝的 `uv`（`uv venv --python 3.12`）。
+2. 建立虛擬環境（已存在就沿用）：`<python> -m venv <APP>/backend/.venv`
+3. 安裝：`<venv 的 python> -m pip install -e "<APP>/backend[cambly-login,collage]"`
+   - 不需要另外執行 `playwright install`：登入視窗會先用電腦上的 Chrome／Edge。兩者都沒有時，§5 會處理。
+4. 確認：`<AOA> --help` 能執行。
+
+## 3. 建立學生工作區（`<WS>`）
+
+- 預設位置：Windows `%USERPROFILE%\aoa-english\<暱稱>-workspace`；macOS／Linux `~/aoa-english/<暱稱>-workspace`。
+  - **不要**放在 `<APP>` 內。
+  - 盡量避開 OneDrive／Dropbox／iCloud 同步資料夾（錄音與逐字稿會一起被同步上雲）；家長明確想要同步時才放。
+- 執行：`<AOA> init <WS> --nickname <暱稱>`（已存在的檔案不會被覆蓋）。
+- 執行 `<AOA> validate <WS>`，確認 0 錯誤。
+
+## 4. 縱深防禦：讓 Agent 讀不到憑證目錄
+
+徵得家長同意後，在**你自己的** Agent 設定加入拒讀規則（不要為了「確認」而去讀那個目錄）：
+
+- Claude Code：在 `~/.claude/settings.json` 的 `permissions.deny` 加入
+  - Windows：`Read(~/AppData/Roaming/aoa-english/**)`
+  - macOS／Linux：`Read(~/.config/aoa-english/**)`
+- 其他 Agent：用它們各自的路徑拒讀語法設定同一個目錄。不支援時跳過，並在最後回報中說明。
+
+## 5. Cambly 登入（家長在視窗裡登入）
+
+1. 讀 `<WS>/.aoa/cambly-status.json`：`"state": "valid"` → 跳到 §6。
+2. 先告訴家長：「我要開一個 Cambly 登入視窗，請在視窗裡正常登入；完成後視窗會自動關閉（最多等 10 分鐘）。」
+3. 執行 `<AOA> cambly login <WS>`：
+   - 這個指令會**等待最多 10 分鐘**：用背景執行，或把指令逾時設為 11 分鐘以上。**不要提早中止**，也不要在等待時重複開第二個視窗。
+   - 成功時輸出只有「登入成功…目前課程：…」。session 由 CLI 直接存到工作區之外，你不會、也不應該看到它。
+4. 失敗處理：
+   - 「找不到可用的 Chrome／Edge」→ 執行 `<venv 的 python> -m playwright install chromium` 後重試一次。
+   - 「登入逾時」→ 問家長是否要再開一次視窗。
+   - 「沒有自動取得 Cambly userId」→ 再執行一次；仍失敗時，請家長在瀏覽器開發者工具的網路請求 `/api/enrollments?userId=...` 找到 24 碼 userId（userId 不是機密），再執行 `<AOA> cambly login <WS> --user-id <userId>`。
+   - 家長不想用登入視窗 → 改用 cambly-sync §2 方式 B。`set-session` 需要隱藏輸入，**必須由家長自己在終端機執行**，不要代為執行。
+
+## 6. 首次同步與萃取課綱
+
+依 [cambly-sync](../cambly-sync/SKILL.md) §3～§4 執行：`<AOA> cambly sync <WS>`，接著萃取每一課的 `curriculum.json`，再執行 `<AOA> curriculum import <WS> <slug>`，最後執行 `<AOA> validate <WS>`。
+
+這時**先不要備劇集**：劇集要貼合孩子的興趣，而 `student.json` 只能由家長在工作台填寫，課綱也需要家長確認。
+
+## 7. 交棒給家長（最後一步）
+
+寫入 `.aoa/activity.json`（`"waitingForUser": true`，`step` 填 `setup`），並用簡短中文回報：
+
+1. 打開工作台：<https://tigernaxojr.github.io/jamie-cambly/>（桌面版 Chrome／Edge）。
+2. 按「📁 開啟工作資料夾」，選 **`<WS 的完整路徑>`**（逐字貼出路徑）。
+3. 在「孩子檔案」填興趣、喜歡的角色與最近的生活事件，並決定語音相關的同意選項。
+4. 在「進度」頁確認 Agent 萃取的課綱。
+5. 完成後跟我說「**回顧並備課**」，我就會依 [english-coach](../english-coach/SKILL.md) 工作流 D 備好前 2 集。
+
+同時列出：安裝位置 `<APP>`、是否已加上憑證拒讀規則，以及任何被跳過的步驟。

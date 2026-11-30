@@ -4,6 +4,7 @@
   "description": "Static workbench for kid-friendly listen/read/speak English practice built from Cambly lessons. All learner data stays in a local workspace folder; a Coding Agent does the creative work and the local `aoa-english` CLI enforces the rules.",
   "entry": "agent-guide.md",
   "skillDocs": [
+    "skills/aoa-setup/SKILL.md",
     "skills/cambly-sync/SKILL.md",
     "skills/english-coach/SKILL.md"
   ],
