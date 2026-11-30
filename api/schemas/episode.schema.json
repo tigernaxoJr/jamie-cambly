@@ -276,7 +276,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "episode.json — a 5–10 minute listen/read/speak episode written by the Agent.",
+  "description": "episode.json — a listen/read/speak episode written by the Agent.",
   "properties": {
     "schemaVersion": {
       "default": "1.0.0",
@@ -339,7 +339,6 @@
       "items": {
         "$ref": "#/$defs/Turn"
       },
-      "maxItems": 12,
       "minItems": 1,
       "type": "array"
     },

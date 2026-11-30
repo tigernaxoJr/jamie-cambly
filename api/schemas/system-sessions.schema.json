@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "system-sessions.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "SystemSession": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider": {
+          "default": "codex",
+          "enum": [
+            "codex",
+            "claude",
+            "agy"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "SystemSession",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "activeSessionId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "compactTokens": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "compactTokensByProvider": {
+      "additionalProperties": {
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ]
+      },
+      "type": "object"
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/SystemSession"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "activeSessionId",
+    "sessions"
+  ],
+  "title": "SystemSessions",
+  "type": "object"
+}

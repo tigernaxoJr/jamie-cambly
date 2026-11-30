@@ -104,18 +104,22 @@ aoa-english cambly status <workspace>
 
 ## 4. 萃取結構化課綱（`curriculum.json`）
 
-投影片同步完成後，檢視尚未有 `curriculum.json` 的 `<workspace>/lessons/<slug>/slides/`：
+投影片同步完成後，檢視尚未有 `curriculum.json` 的 `<workspace>/lessons/<slug>/slides/`。萃取目標是**完整收錄整堂課所有教學內容**，讓後續預習與複習劇集能讓孩子完整學完、學熟，**不可為了精簡而只挑少數幾個代表字**：
 
-1. 若有 `collages/` 先讀拼圖概覽；**拼圖上看不清楚的小字，回頭讀原始單張投影片**，不要猜測。
-2. 掃描每一頁投影片，不可遺漏標註的單字、片語、句型與原例句，並在每個項目記錄 `sourceSlides` 頁碼，方便家長核對。
+1. 若有 `collages/` 可先看拼圖建立全課概覽；**凡是拼圖上看不清楚的小字、對話泡泡、閱讀短文或練習題，務必回頭讀原始單張 `slides/XX.jpg`**，不要猜測，也不要略過。
+2. **逐頁完整盤點所有教學投影片**（包含單字介紹頁、配對練習頁、對話／故事／閱讀頁、文法說明頁、延伸討論與總結頁），盡可能收錄：
+   - **核心詞彙**：單字表、重點粗體、圖片配對頁出現的所有單字。
+   - **延伸詞彙與片語**：對話、閱讀短文、互動練習與延伸活動中出現的重要詞彙、動詞片語、常用搭配詞（collocations）與反義／同類延伸字（片語同樣收錄於 `targetVocab`，ID 以連字號連接，例如 `vocab:look-forward-to`、`vocab:get-on`）。
+   - **句型與變化形**：不只收錄單一主要文法公式，也收錄投影片中教到的**問答配對、肯定／否定／疑問變化、人稱或時態變化**（若為不同教學句型，拆成獨立的 `GrammarTarget`；若屬同一句型的變化，於 `pattern` 說清並在 `examples` 完整列出各種變化例句）。
+   - 每個項目皆填寫 `sourceSlides` 頁碼與投影片原例句，方便家長核對。
 3. 先執行 `aoa-english targets list <workspace>` 取得既有目標 ID：
-   - **單字**：ID 為 `vocab:<lemma-slug>`（lemma 小寫，空白、撇號等非英數字元改 `-`），同一個 lemma 跨課程沿用同一 ID；填寫 `lemma` 與常見屈折形 `forms`。
-   - **文法**：若既有 `grammar:*` 描述的是同一個句型，**沿用該 ID**；確定是新句型才建立新的 `grammar:<slug>`。
-4. 依照 `<workspace>/.aoa/schemas/curriculum.schema.json` 寫出（修改既有課綱時務必更新 `extractedAt`，家長先前的確認才會失效、重新請家長確認） `<workspace>/lessons/<slug>/curriculum.json`（為每個單字補上台灣學生易懂的生活畫面提示 `vividCue`）。
+   - **單字／片語**：ID 為 `vocab:<lemma-slug>`（lemma 小寫，空白、撇號等非英數字元改 `-`），同一個 lemma 跨課程沿用同一 ID；填寫 `lemma` 與常見屈折形 `forms`。
+   - **文法／句型**：若既有 `grammar:*` 描述的是同一個句型，**沿用該 ID**；確定是新句型或獨立句型變化才建立新的 `grammar:<slug>`。
+4. 依照 `<workspace>/.aoa/schemas/curriculum.schema.json` 寫出（修改既有課綱時務必更新 `extractedAt`，家長先前的確認才會失效、重新請家長確認） `<workspace>/lessons/<slug>/curriculum.json`（為每個單字／片語補上台灣學生易懂的生活畫面提示 `vividCue`）。
 5. **不要直接編輯 `mastery.json`**。改為執行：
    ```bash
    aoa-english curriculum import <workspace> <slug>
    ```
    CLI 會把新目標以 `seen` 併入熟練度，既有項目只追加 `lessonPlanIds`，不重設進度。
 6. 執行 `aoa-english validate <workspace>`，修正所有錯誤（並檢視相似 grammar ID 的警告）。
-7. 告訴使用者：「新課綱已萃取完成，請家長在工作台的『📚 課程』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。
+7. 告訴使用者：「新課綱已完整萃取完成（共收錄 X 個詞彙／片語、Y 個句型），請家長在工作台的『📚 課程』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。

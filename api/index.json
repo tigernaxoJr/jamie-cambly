@@ -1,7 +1,7 @@
 {
   "specVersion": "1.0.0",
   "name": "AOA English Coach",
-  "description": "Static workbench for kid-friendly listen/read/speak English practice built from Cambly lessons. All learner data stays in a local workspace folder; a Coding Agent does the creative work and the local `aoa-english` CLI enforces the rules.",
+  "description": "Workbench for kid-friendly listen/read/speak English practice built from Cambly lessons. Learner files are stored in a browser-selected folder or a managed workspace on the system host. A Coding Agent does the creative work and the aoa-english CLI enforces the rules.",
   "entry": "agent-guide.md",
   "skillDocs": [
     "skills/aoa-setup/SKILL.md",
@@ -21,7 +21,10 @@
     "feedback": "schemas/feedback.schema.json",
     "activity": "schemas/activity.schema.json",
     "camblyStatus": "schemas/cambly-status.schema.json",
-    "audioManifest": "schemas/audio-manifest.schema.json"
+    "audioManifest": "schemas/audio-manifest.schema.json",
+    "systemSessions": "schemas/system-sessions.schema.json",
+    "systemWorkspaces": "schemas/system-workspaces.schema.json",
+    "agentLoginStatus": "schemas/agent-login-status.schema.json"
   },
   "pathsAreRelativeTo": "this index.json"
 }

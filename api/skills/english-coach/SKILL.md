@@ -38,23 +38,28 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 ## 2. 工作流 B：編排生活化聽讀說劇集（`episode.json`）
 
-1. 取得本集目標（確定性計算，不要自行挑選）：
+核心原則是**讓孩子完整學完、學熟整堂 Cambly 課綱的所有單字、片語與句型**，而不是只抽樣幾個字短暫暖身。視課程份量，你可以**自動拆分成多集連貫的章節劇集**（例如第 1 章、第 2 章…，每集專注一部分目標並延續劇情，直到整堂課所有未精熟目標都覆蓋完畢），或**拉長單集回合數**（依「導入／聽力接觸 → 互動練習 → 情境應用」階段推進），不再限制為 5～8 回合或 5～10 分鐘。
+
+1. 取得本課目標（確定性計算，不要自行挑選）：
    ```bash
-   aoa-english plan-targets <workspace>
+   aoa-english plan-targets <workspace> --all           # 查看本課全部未精熟目標＋舊課螺旋回流，方便規劃整套章節或長劇集
+   aoa-english plan-targets <workspace> --count <N>     # 或分章節逐集取得目標（支援任意 N >= 1）
    ```
-   輸出包含 3～5 個目標、每個目標的建議鷹架等級，以及可用的生活事件與待 check-in 的微任務。
-   - 約 70% 來自剛上完的複習課，30% 來自舊課尚未達 `spoken_spontaneous` 的項目。
+   輸出包含每個目標的建議鷹架等級、可用的生活事件、待 check-in 的微任務，以及 **`lessonCoverage`**（含本課 `totalTargets`、`unmasteredTargets`、`queuedTargets` 與 `remainingUnqueuedTargets` 尚未排進待練劇集的目標清單）。
+   - 一般複習模式會優先排入剛上完的複習課，並搭配舊課尚未達 `spoken_spontaneous` 的螺旋回流目標。
    - 若輸出提示「課綱尚未經家長確認」，先請使用者在工作台確認；使用者明確表示要先跳過時，才改用 `--allow-unreviewed`。
 2. 閱讀：
    - `student.json`：興趣宇宙、`recentLifeEvents`、`favoritePersona`、`englishRatio`
    - `learner-state.json`：`pendingMission`、`usedLifeEventIds`
    - 目標所屬的 `lessons/<slug>/curriculum.json`
    - 若有上一集的 `feedback.json`，也一併閱讀，延續劇情
-3. 設計一集 **5～8 個回合（5～10 分鐘）** 的互動短劇，寫入 `sessions/<YYYY-MM-DD>-<slug>/episode.json`：
+3. 設計生活化互動劇集（寫入 `sessions/<YYYY-MM-DD>-<slug>/episode.json`）：
+   - **完整覆蓋＋足夠練習次數**：確保該堂課課綱的所有目標（核心詞彙、延伸詞彙、片語與句型）都有安排到，而且**每個學習目標都不只帶過一次**——透過「導入（聽力接觸與語境猜意）→ 互動練習（引導說出／選擇應用）→ 情境應用（跨場景綜合運用）」在單集多個回合或連貫章節中反覆出現、練熟。
+   - **多集連貫章節的編排建議**：當單堂課目標較多時，建議拆成連貫章節（例如 `第 1 章`、`第 2 章`…，`episodeId` 可用 `-ch1`、`-ch2` 結尾，且每集的 `createdAt` 依章節順序遞增），每集專注一組自然相連的目標，並在後續章節自然回顧前面學過的重點；若目標適中，也可以編成一集較長、結構完整的劇集。
    - **開場連結生活**：若 `plan-targets` 輸出 `suggestedMissionCheckIn`，以它的 `missionId` 填寫 `missionCheckIn`（再加一句親切的問候）；為 `null` 時省略。一次備多集時，後一集會自動改為呼應前一集的 `closingMission`，不會重複問同一個任務。
    - **貼合興趣與生活**：優先把 `plan-targets` 輸出的 `unusedLifeEvents`（已排除練過、已排進待練劇集，以及已練習但尚未 `feedback apply` 的劇集用過的事件；`unappliedEpisodes` 不為空時，先替那幾集寫回饋並套用）或 `interests` 變成故事舞台，並在 `usedLifeEventIds` 列出本集用到的事件；由 `favoritePersona` 帶領互動。
-   - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。
-   - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合。
+   - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。不因回合變多而寫成冗長課文；孩子在工作台隨時可按「⏸ 先休息」自動存檔、下次續玩。
+   - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合，且核心目標應安排多回合的聽說練習（導入＋互動＋應用）。
    - **漸進鷹架**：`scaffolding.level` 使用 `plan-targets` 對主要目標的建議值：
      - `level 1` → 提供 2～3 個 `starters`：寫成**完整、自然、孩子真的會說的答案**（例如 `I like chocolate!`），並涵蓋各分支的答案。前端的 🧩 積木由起手式、問題與分支關鍵詞組成；孩子回答得不完整時，也會挑最接近的一句起手式顯示為「也可以這樣說」。
      - `level 2` → 只提供 `missionBadges`，`starters` 留空
@@ -105,44 +110,46 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 1. 依 [cambly-sync](../cambly-sync/SKILL.md) 檢查是否有新課程需要同步；若有，完成同步、萃取與 `curriculum import`，並提醒家長確認課綱。
 2. 對每一個 `status: completed` 但尚未套用回饋的劇集執行**工作流 C**，並**依劇集日期由舊到新**套用（微任務 check-in 依序銜接）。哪些尚未套用，可看 `aoa-english status <workspace>` 的 `pendingFeedback`。
-3. 執行**工作流 B**，預先備好 **1～3 集**（預設 2 集，使用者可指定）。每集都重新執行 `plan-targets`（它會把已備好但尚未練習的劇集目標計入，避免連續兩集重複同一批目標），並在後一集延續前一集的劇情。
+3. 執行**工作流 B**，以**完整覆蓋本課所有未精熟目標**為準（不再受 1～3 集上限限制；使用者另有指定集數時依使用者指示）：
+   - 可先執行 `aoa-english plan-targets <workspace> --all` 掌握全課目標份量，再決定編成一集完整長劇集，或拆成多集連貫章節（每寫完一集重新執行 `plan-targets`，直到 `lessonCoverage.remainingUnqueuedTargets` 為空，確保本課所有詞彙與句型皆已覆蓋，並適當融入舊課螺旋回流）。
+   - 多集之間劇情自然延續，並讓重要目標獲得足夠的跨回合練習次數。
 4. 更新 `.aoa/activity.json`，最後用 2～3 句話回報：
    - 套用了哪些回饋
    - 哪些目標升級了
-   - 備好了哪幾集
+   - 備好了哪幾集、已覆蓋本課哪些目標
    - 是否有待家長確認的課綱或興趣建議
 
 ---
 
-## 5. 工作流 E：「預習下一堂」（上課前先聽過）
+## 5. 工作流 E：「預習下一堂」（完整預習整堂新課）
 
-當使用者說「預習」「預習下一堂」（或工作台複製來的同等指令）時，替**下一堂 Cambly 課**（`meta.json` 的 `role: "preview"`）備 1 集輕量的預習劇集。目的是讓孩子上課前先在故事裡**聽過、看過**這些字，上課時不陌生；不是提前把課上完。
+當使用者說「預習」「預習下一堂」（或工作台複製來的同等指令）時，替**下一堂 Cambly 課**（`meta.json` 的 `role: "preview"`）備齊**涵蓋整堂課所有核心詞彙、延伸詞彙、片語與句型**的預習劇集（視課綱份量拆成多集連貫章節或拉長單集回合數，不為精簡時間而省略教學內容）。目的是讓孩子在上課前就對整堂課的內容聽熟、看熟、在無壓力情境下練過。
 
-1. 取得目標：
+1. 取得全部預習目標：
    ```bash
-   aoa-english plan-targets <workspace> --preview
+   aoa-english plan-targets <workspace> --preview --all
    ```
    目標全部來自預習課（輸出 `"focus": "preview"`、`source: "preview_lesson"`），同樣只用家長已確認的課綱。若提示「沒有預習課」，先依 [cambly-sync](../cambly-sync/SKILL.md) 同步；若提示「尚未經家長確認」，請家長先在工作台確認。
-2. 依**工作流 B** 編排，但做得更輕：
-   - **4～6 個回合、約 5 分鐘**，以 `listen` 回合和「二選一」的 `speak_or_choose` 為主，讓孩子用點選也能過關。
-   - 每個目標至少在兩個回合的台詞裡**自然出現兩次以上**，並寫好 `keywords` 與 `hintZh`，讓孩子靠聽和畫面猜出意思。
-   - 鷹架照 `plan-targets` 的建議（新字通常是 `level 1`，有起手式可點），不要求孩子說出完整句。
-   - 收尾的 `closingMission` 用「在生活中**找到**」而不是「說出」（例如：「今天在家裡找一樣水果，指著它說出英文名字」）。
-   - 劇集 `title` 加上「預習」字樣（例如「🔭 預習：…」），讓家長和孩子在劇集列表一眼分得出來。
+2. 依**工作流 B** 編排，兼顧**完整覆蓋**與**預習友善節奏**：
+   - 不限 4～6 回合或單集 1 集：若該課目標較多，拆成連貫的預習章節（例如 `🔭 預習（第 1 章）：…`、`🔭 預習（第 2 章）：…`）或拉長回合數，確保 `lessonCoverage.remainingUnqueuedTargets` 全部覆蓋，沒有任何課綱目標被省略。
+   - 每個目標至少在多個回合裡反覆出現（先透過 `listen` 回合在語境中聽過，再安排 `speak_or_choose`／引導練習與情境應用回合，讓孩子能點選也能跟說，逐步熟悉用法），並寫好 `keywords` 與 `hintZh`，讓孩子靠聽與畫面理解意思。
+   - 鷹架照 `plan-targets` 的建議（新字通常是 `level 1`，有完整自然的起手式可點播跟讀），保護開口自信、不扣分。
+   - 收尾的 `closingMission` 貼近生活（例如在生活中找到對應事物並試著說出關鍵詞或短句）。
+   - 劇集 `title` 加上「預習」字樣（多集時標註章節，例如「🔭 預習（第 1 章）：…」），讓家長和孩子在劇集列表一眼分得出來。
 3. 執行 `aoa-english validate <workspace>`。孩子練完後照**工作流 C** 寫回饋並套用：預習時聽懂的字一樣可以從 `seen` 升到 `understood`，上完課回來的複習劇集就會從下一個階段接著練。
-4. 更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了哪一集、預習了哪幾個字。
+4. 更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了哪幾集、完整涵蓋了哪些預習目標。
 
 ## 6. 工作流 F：「複習指定的課」
 
-工作台的「📚 課程」頁讓家長選一課來複習。選的不是剛上完的課（也不是下一堂）時，家長會複製這個指令，請你替**那一課**備劇集。
+工作台的「📚 課程」頁讓家長選一課來複習。選的不是剛上完的課（也不是下一堂）時，家長會複製這個指令，請你替**那一課**備齊完整複習劇集。
 
-1. 取得目標：
+1. 取得該課全部目標：
    ```bash
-   aoa-english plan-targets <workspace> --lesson <slug>
+   aoa-english plan-targets <workspace> --lesson <slug> --all
    ```
    `<slug>` 是 `lessons/` 底下的資料夾名稱（指令裡會寫好）。目標全部來自這一課（輸出 `"focus": "lesson"`、`source: "selected_lesson"`），沒有舊課比例，也沒有預習暖身；課綱必須已經家長確認。
-2. 依**工作流 B** 編排（預設 2 集，每集都重新執行上面的指令），劇情一樣嵌入學生的興趣與生活事件。工作台會把「目標大多來自這一課」的劇集列在這一課底下。
-3. 執行 `aoa-english validate <workspace>`，更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了什麼。孩子練完後照**工作流 C** 寫回饋並套用。
+2. 依**工作流 B** 編排：不再限制固定 2 集，而是視該課課綱份量拆成多集連貫章節或拉長回合數，直到 `lessonCoverage.remainingUnqueuedTargets` 全部覆蓋、每個目標都有充分的導入／互動／應用練習（分集撰寫時每集重新執行 `plan-targets --lesson <slug>` 以追蹤剩餘目標）。劇情一樣嵌入學生的興趣與生活事件。工作台會把「目標大多來自這一課」的劇集列在這一課底下。
+3. 執行 `aoa-english validate <workspace>`，更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了哪幾集與覆蓋範圍。孩子練完後照**工作流 C** 寫回饋並套用。
 
 ## 7. 工作流 G：「處理工作台的待辦」與值班模式
 

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-login-status.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "enum": [
+        "unavailable",
+        "disconnected",
+        "starting",
+        "authorize",
+        "connected",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "deviceCode": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "message": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "state"
+  ],
+  "title": "AgentLoginStatus",
+  "type": "object"
+}

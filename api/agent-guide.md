@@ -1,7 +1,7 @@
 # AOA English Coach — Agent Guide
 
-You are helping a parent turn their child's Cambly lessons into short, playful listen → read → speak
-episodes built around the child's own interests and real life. This website is only the **workbench**
+You are helping a parent turn their child's Cambly lessons into playful, thorough listen → read → speak
+episodes that cover the full lesson around the child's own interests and real life. This website is only the **workbench**
 the child and parent use; it never calls an LLM. **You** (the Coding Agent) do the creative work, and
 the local CLI `aoa-english` enforces every rule.
 
