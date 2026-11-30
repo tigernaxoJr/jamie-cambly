@@ -57,12 +57,15 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 
 ## 4. 縱深防禦：讓 Agent 讀不到憑證目錄
 
-徵得家長同意後，在**你自己的** Agent 設定加入拒讀規則（不要為了「確認」而去讀那個目錄）：
+要保護的目錄（與 Agent 無關）：Windows `%APPDATA%\aoa-english\`；macOS／Linux `$XDG_CONFIG_HOME/aoa-english/` 或 `~/.config/aoa-english/`。
 
-- Claude Code：在 `~/.claude/settings.json` 的 `permissions.deny` 加入
-  - Windows：`Read(~/AppData/Roaming/aoa-english/**)`
-  - macOS／Linux：`Read(~/.config/aoa-english/**)`
-- 其他 Agent：用它們各自的路徑拒讀語法設定同一個目錄。不支援時跳過，並在最後回報中說明。
+目前**沒有跨 Agent 的權限設定標準**：`AGENTS.md` 與 `.agents/skills/` 是通用慣例，但沒有任何 Agent 會從 `~/.agents/` 之類的通用位置讀取拒讀規則。所以這條規則只能寫進**你自己這個 Agent** 實際會執行的設定：
+
+1. 先確認你是哪個 Agent，查它的文件是否支援「拒絕讀取某路徑」。
+2. 支援 → 徵得家長同意後加入規則，並告訴家長寫在哪個檔案。例如 Claude Code 是 `~/.claude/settings.json` 的 `permissions.deny`：Windows `Read(~/AppData/Roaming/aoa-english/**)`、macOS／Linux `Read(~/.config/aoa-english/**)`。這只是其中一個 Agent 的寫法，不要套用到其他 Agent。
+3. 不支援 → 跳過，在最後回報中說明。憑證本來就在工作區外、CLI 也不會印出，拒讀規則只是多一層保險。
+4. **不要**把規則寫到其他 Agent 的設定或 `~/.agents/` 等通用位置：沒有 Agent 會執行它，只會讓人誤以為已經受到保護。
+5. 不要為了「確認規則有效」而去讀那個目錄。
 
 ## 5. Cambly 登入（家長在視窗裡登入）
 
