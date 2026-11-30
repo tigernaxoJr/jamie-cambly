@@ -22,7 +22,8 @@
     "activity": "schemas/activity.schema.json",
     "camblyStatus": "schemas/cambly-status.schema.json",
     "audioManifest": "schemas/audio-manifest.schema.json",
-    "systemSessions": "schemas/system-sessions.schema.json",
+    "agentSettings": "schemas/agent-settings.schema.json",
+    "agentModels": "schemas/agent-models.schema.json",
     "systemWorkspaces": "schemas/system-workspaces.schema.json",
     "agentLoginStatus": "schemas/agent-login-status.schema.json",
     "agentUsage": "schemas/agent-usage.schema.json"

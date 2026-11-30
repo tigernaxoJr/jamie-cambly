@@ -21,7 +21,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - **你可以寫**：`lessons/*/curriculum.json`、`sessions/*/episode.json`、`sessions/*/feedback.json`、`.aoa/activity.json`、`assets/sprites/`。
    - **你不可以直接改**：`mastery.json`、`learner-state.json`、`student.json`、`workspace.json`、`attempt.json`、`review.json`。這些檔案的狀態變化一律透過 CLI 指令完成。
 5. **所有產出必須符合 Schema**：Schema 位於 `<workspace>/.aoa/schemas/`。寫入後執行 `aoa-english validate <workspace>`，確保 0 錯誤。
-6. **禁止填鴨式出題**：不可產生單字翻譯測驗、填空考卷、扣分制評量或紅字打叉回饋；所有練習必須融入學生興趣與真實生活。
+6. **禁止填鴨式出題**：不可產生單字翻譯測驗、填空考卷、扣分制評量或紅字打叉回饋；所有練習必須融入學生興趣與真實生活。劇集裡的選擇／是非／排序是**引導題**（工作流 B 的「練習形式要有變化」），不算在內：它們沒有分數、可以一直重試、答錯時靠你事先寫好的解釋帶孩子想通。
 7. **熟練度規則只有一份**：階段、鷹架等級與升級條件以 `doc/pedagogy.md` §4 的轉移表為準（CLI 會強制執行），不要自行另訂規則。
 
 ---
@@ -60,6 +60,31 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - **貼合興趣與生活**：優先把 `plan-targets` 輸出的 `unusedLifeEvents`（已排除練過、已排進待練劇集，以及已練習但尚未 `feedback apply` 的劇集用過的事件；`unappliedEpisodes` 不為空時，先替那幾集寫回饋並套用）或 `interests` 變成故事舞台，並在 `usedLifeEventIds` 列出本集用到的事件；由 `favoritePersona` 帶領互動。
    - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。不因回合變多而寫成冗長課文；孩子在工作台隨時可按「⏸ 先休息」自動存檔、下次續玩。
    - **聽完就能答**：當回合的 `text` 或 `question` 要說出作答所需的物件、顏色、位置或動作，即使只剩語音也能參與。Cambly 投影片用於萃取與確認課綱，練習頁只會呈現劇集自己的角色素材或場景 emoji。勿照搬「看圖回答」或「指圖」指令，也勿把答案線索只放在圖片或 emoji 裡。例如 *“A red kite is stuck in the tree. How can we get it down?”*
+   - **練習形式要有變化**：不要整集都是「角色問一個開放問題，孩子說說看」。互動回合至少三分之一是引導題（`promptType: "check"`，內容寫在 `check`），且整集混用至少兩種 `kind`：
+     - `choice`（單選，2～4 個選項；題目可用 `___` 當情境填空）：確認孩子聽懂詞義或選出合適的說法。
+     - `true_false`（是非，剛好 2 個選項，如 `True`／`False`）：問一句關於剛剛台詞的敘述，孩子判斷對不對，最適合導入階段和容易混淆的細節。
+     - `order`（排句序，`parts` 是 3～8 個詞或詞塊，依正確順序寫，前端會打亂）：練句型的字序，例如 `["I was nervous", "when", "it got", "bumpy"]`。
+     
+     安排節奏：導入階段用 `true_false`／`choice` 確認聽懂，互動練習階段穿插 `order` 與開口回合，應用階段以開口說為主。每個目標至少有一次開口機會，但不必每個回合都是開口題。`check` 回合不需要 `scaffolding`、`branches`、`fallbackReply`。熟練度只有第一次就選對才算 `understood` 證據（見 pedagogy §4），所以重要目標別只靠一題。
+     
+     **解釋是引導題的重點，由你事先寫好**（工作台不會呼叫任何模型）：每個選項都要有 `whyZh`，孩子點到哪個，就立刻看到針對那一個的解釋。答案：為什麼適合。其他選項：它的意思、適合用在哪裡，以及這一幕要聽的線索（例如 *「nervous 是緊張；Pip 說的是翅膀在抖，所以是 bumpy，不是 nervous。」*）。干擾選項用孩子**真的會混淆**的詞（意思相近、發音相近、中文直譯陷阱），不要放一眼就知道錯的湊數選項。`order` 沒有選項，改用 `check.whyZh` 說明為什麼這樣排。語氣溫和，不要寫「錯誤」「答錯」；`reply` 是角色在孩子想通之後的自然英文，順手示範目標用法。
+     ```json
+     {
+       "id": "t3", "speaker": "Pip", "sceneEmoji": "🌪️", "targetIds": ["vocab:bumpy"],
+       "text": "Hold on! The ride is bumpy. We are shaking up and down!",
+       "hintZh": "飛行很顛簸，上上下下搖晃。", "promptType": "check",
+       "check": {
+         "kind": "choice",
+         "question": "Which word means the ride is shaking up and down?",
+         "options": [
+           { "id": "a", "text": "bumpy", "correct": true, "whyZh": "對！bumpy 就是路面或飛行一直上下顛簸，Pip 說 shaking up and down 就是在形容它。" },
+           { "id": "b", "text": "nervous", "whyZh": "nervous 是「緊張」，形容人的心情；這裡 Pip 在說飛行本身的感覺，不是心情。" },
+           { "id": "c", "text": "quiet", "whyZh": "quiet 是「安靜」。顛簸的時候通常很吵，Pip 還說 Hold on! 呢。" }
+         ],
+         "reply": "Yes! It is so bumpy today. Let's hold on tight!"
+       }
+     }
+     ```
    - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合，且核心目標應安排多回合的聽說練習（導入＋互動＋應用）。
    - **漸進鷹架**：`scaffolding.level` 使用 `plan-targets` 對主要目標的建議值：
      - `level 1` → 提供 2～3 個 `starters`：寫成**完整、自然、孩子真的會說的答案**（例如 `I like chocolate!`），並涵蓋各分支的答案。前端的 🧩 積木由起手式、問題與分支關鍵詞組成；孩子回答得不完整時，也會挑最接近的一句起手式顯示為「也可以這樣說」。
@@ -85,11 +110,13 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 只處理 `attempt.json` 中 `"status": "completed"` 的劇集；`in_progress` 代表學生還在練習，請略過。
 
 1. 讀取該集的 `episode.json`、`attempt.json`、`mastery.json`。
+   - `responseMode: "picked"` 的回合是引導題，`check.picks` 依序記下孩子點過的選項（`order` 則是排過的句子）。`solved` 且 `picks` 只有一筆代表第一次就對；多筆代表孩子看了解釋才想通；`revealed` 代表直接看了答案。
+   - 反覆卡住的題目（多次嘗試或看答案）就是孩子還沒搞懂的地方：在 `personaNote` 用角色口吻帶一句（例如「那個 bumpy 和 nervous 有點像，下次我們再一起玩玩看」），並在下一集換一個角度再練同一個目標，不要原題重出。這不扣分、不降級，也不要寫進 `gentleUpgrades`（那是孩子**說出口**的句子）。
 2. 產出 `sessions/<slug>/feedback.json`（嚴格遵守 Recasting 原則）：
    - **`lootItems`（戰利品）**：學生在對話中真正理解或說出的目標，附 `turnId` 與原句 `quote`。
    - **`gentleUpgrades`（溫柔小升級）**：最多 2 筆。以學生**真實說出的句子**為 `studentSaid`，給出更道地的 `nativeWay` 與一句簡短中文說明。**禁止負面批評或評分**。
    - **`personaNote`**：以 `favoritePersona` 口吻呼應學生在劇情裡做的選擇與創意回答。
-   - **`masteryUpdates`（升級提案）**：只提出你判斷**語意正確**的升級，每筆包含 `targetId`、`toStage`、`turnId`、`quote`（必須逐字取自該回合 `transcript`）。對照 `doc/pedagogy.md` §4 的證據條件；不符合的不要提。
+   - **`masteryUpdates`（升級提案）**：只提出你判斷**語意正確**的升級，每筆包含 `targetId`、`toStage`、`turnId`、`quote`（必須逐字取自該回合 `transcript`）。對照 `doc/pedagogy.md` §4 的證據條件；不符合的不要提。引導題（`picked`）只有第一次就選對、字幕為 `hidden`／`keywords` 時，才能作為 `understood` 的證據，`quote` 是選中的選項文字。
    - **`missionOutcome`**：依 `attempt.json.missionCheckInResponse` 填寫 `tried` / `not_yet` / `skipped`。
    - **`profileSuggestions`**：學生在對話中透露的新興趣或生活事件，附原句 `evidenceQuote`。這只是建議，由家長在工作台決定是否加入 `student.json`。
 3. 套用（不要自己改 `mastery.json` 或 `learner-state.json`）：

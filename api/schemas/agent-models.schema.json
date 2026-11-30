@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-models.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "AgentModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "AgentModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The models an Agent CLI says it can use. `unsupported`: no way to ask (type the model name instead).",
+  "properties": {
+    "provider": {
+      "enum": [
+        "codex",
+        "claude",
+        "agy"
+      ],
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "available",
+        "unsupported",
+        "unavailable"
+      ],
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "$ref": "#/$defs/AgentModel"
+      },
+      "type": "array"
+    },
+    "message": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "provider",
+    "state"
+  ],
+  "title": "AgentModels",
+  "type": "object"
+}

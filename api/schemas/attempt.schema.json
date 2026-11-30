@@ -37,6 +37,7 @@
             "voice",
             "chips",
             "typed",
+            "picked",
             "skipped"
           ],
           "type": "string"
@@ -105,12 +106,52 @@
             }
           ],
           "default": null
+        },
+        "check": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CheckResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Present when response_mode is 'picked'."
         }
       },
       "required": [
         "turnId"
       ],
       "title": "AttemptTurn",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "description": "How the child went through a guided check (promptType 'check').",
+      "properties": {
+        "picks": {
+          "description": "Every answer tried, in order: an option id, or the built sentence for an order check.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "solved": {
+          "description": "Ended on the right answer (not by asking to see it).",
+          "type": "boolean"
+        },
+        "revealed": {
+          "default": false,
+          "description": "The child asked to see the answer.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "solved"
+      ],
+      "title": "CheckResult",
       "type": "object"
     },
     "MissionCheckInResponse": {

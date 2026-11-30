@@ -45,6 +45,100 @@
       "title": "Branch",
       "type": "object"
     },
+    "Check": {
+      "additionalProperties": false,
+      "description": "A guided check: the child picks, answers true/false, or puts a sentence in order. It guides learning,\nit is not a quiz — no score, nothing red, unlimited tries, and the answer is always one tap away.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "choice",
+            "true_false",
+            "order"
+          ],
+          "type": "string"
+        },
+        "question": {
+          "description": "Asked aloud after the scene's text; answerable by listening alone. A choice may contain '___' for a gap. A true_false question is a statement about what was just said or done.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "options": {
+          "description": "choice: 2-4 options; true_false: exactly 2 (e.g. True / False); order: none. Exactly one correct.",
+          "items": {
+            "$ref": "#/$defs/CheckOption"
+          },
+          "type": "array"
+        },
+        "parts": {
+          "description": "order only: 3-8 words or chunks of one sentence, in the correct order. The workbench shuffles them.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "whyZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "order only (required): why the sentence goes in this order, shown when the child misses it and when they finish."
+        },
+        "reply": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The character's natural English line once the child has the answer; demonstrate the target."
+        }
+      },
+      "required": [
+        "kind",
+        "question"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "CheckOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "correct": {
+          "default": false,
+          "type": "boolean"
+        },
+        "whyZh": {
+          "description": "Shown the moment the child picks THIS option, right or not. For the answer: why it fits. For any other option: what it means or where it would fit instead, and what to listen for in the scene. Specific to this option, warm, in Traditional Chinese; never 'wrong' or 'incorrect'.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "whyZh"
+      ],
+      "title": "CheckOption",
+      "type": "object"
+    },
     "MicroMission": {
       "additionalProperties": false,
       "properties": {
@@ -222,7 +316,8 @@
             "listen",
             "choose",
             "speak",
-            "speak_or_choose"
+            "speak_or_choose",
+            "check"
           ],
           "type": "string"
         },
@@ -264,6 +359,18 @@
             }
           ],
           "default": null
+        },
+        "check": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Check"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required when promptType is 'check', and only then."
         }
       },
       "required": [

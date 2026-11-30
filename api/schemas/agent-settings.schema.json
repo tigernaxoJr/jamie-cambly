@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-settings.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "AgentOptions": {
+      "additionalProperties": false,
+      "description": "What the parent chose for one Agent: the model and how hard it thinks. None means the CLI's own default.",
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "effort": {
+          "anyOf": [
+            {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "AgentOptions",
+      "type": "object"
+    },
+    "LessonSession": {
+      "additionalProperties": false,
+      "description": "A live Agent conversation, as the parent sees it: which lesson it belongs to and when it was last used.",
+      "properties": {
+        "provider": {
+          "enum": [
+            "codex",
+            "claude",
+            "agy"
+          ],
+          "type": "string"
+        },
+        "lesson": {
+          "maxLength": 80,
+          "type": "string"
+        },
+        "lastUsedAt": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "lesson",
+        "lastUsedAt"
+      ],
+      "title": "LessonSession",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "activeProvider": {
+      "anyOf": [
+        {
+          "enum": [
+            "codex",
+            "claude",
+            "agy"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "compactTokensByProvider": {
+      "additionalProperties": {
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ]
+      },
+      "type": "object"
+    },
+    "optionsByProvider": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AgentOptions"
+      },
+      "propertyNames": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ]
+      },
+      "type": "object"
+    },
+    "connectedProviders": {
+      "items": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "effortsByProvider": {
+      "additionalProperties": {
+        "items": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "codex",
+          "claude",
+          "agy"
+        ]
+      },
+      "type": "object"
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/LessonSession"
+      },
+      "type": "array"
+    },
+    "sessionIdleHours": {
+      "default": 24,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "connectedProviders",
+    "effortsByProvider"
+  ],
+  "title": "AgentSettingsView",
+  "type": "object"
+}
