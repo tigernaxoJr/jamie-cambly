@@ -7,7 +7,7 @@
       "additionalProperties": false,
       "properties": {
         "ttsTier": {
-          "default": "tier0_browser",
+          "default": "tier1_edge",
           "enum": [
             "tier0_browser",
             "tier1_edge",
@@ -24,7 +24,7 @@
           "type": "string"
         },
         "speechRate": {
-          "default": 0.9,
+          "default": 0.85,
           "maximum": 1.5,
           "minimum": 0.5,
           "type": "number"

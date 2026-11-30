@@ -66,7 +66,10 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - 輸出至 `<workspace>/assets/sprites/`（共用預設素材則置於 `frontend/public/assets/sprites/`）
    - 在 `episode.json` 的 `sprite` 欄位引用
    - 未生成時以 `sceneEmoji` 自動降級
-5. （可選）若 `workspace.json` 已啟用 Tier 1/2 TTS 且取得對應同意（`onlineTtsConsent` 或 `localModelInstallConsent`），執行 `aoa-english speech tts-episode <workspace> <episodeId>` 生成 `audio/*.mp3` 並填入各回合的 `audioPath`。
+5. **角色語音（預設 Edge TTS）**：`workspace.json` 的 `speech.ttsTier` 是 `tier1_edge`（新工作區的預設）且 `onlineTtsConsent` 為 `true` 時，執行 `aoa-english speech tts-episode <workspace> <episodeId>`。CLI 依 `speechRate`（預設 0.85）為每句台詞、提問與分支回覆產生 `audio/*.mp3` 與 `audio/manifest.json`，工作台依台詞文字自動播放，**不需要也不要改 `audioPath`**。
+   - 角色會自動分配不同的聲音（旁白／Narrator 用成人聲）；想指定時加 `--voice 角色名=en-US-AnaNeural`（可重複）。
+   - 沒有同意或未安裝 `tts-edge` 選配時，CLI 會說明原因：照實轉告家長，不要自己改 `workspace.json`；工作台會用瀏覽器內建語音念。
+   - 修改台詞後再跑一次即可，沒變的句子會略過。
 6. 執行 `aoa-english validate <workspace>` 確認通過。
 
 ---

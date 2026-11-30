@@ -20,7 +20,8 @@
     "attempt": "schemas/attempt.schema.json",
     "feedback": "schemas/feedback.schema.json",
     "activity": "schemas/activity.schema.json",
-    "camblyStatus": "schemas/cambly-status.schema.json"
+    "camblyStatus": "schemas/cambly-status.schema.json",
+    "audioManifest": "schemas/audio-manifest.schema.json"
   },
   "pathsAreRelativeTo": "this index.json"
 }

@@ -20,7 +20,7 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 2. **開始前只問一次**，之後不要逐步打斷：
    - 孩子的**暱稱**（不要全名）。
    - 工作區位置：直接提出預設值（見 §3），家長沒意見就用預設值。
-   - **一次說明並取得安裝同意**：「我會在專案的 `.venv` 安裝 `pydantic`、`httpx` 與 `pillow`（投影片拼圖用），不會動到系統的 Python；Cambly 登入視窗直接用電腦上的 Chrome／Edge。」
+   - **一次說明並取得安裝同意**：「我會在專案的 `.venv` 安裝 `pydantic`、`httpx`、`pillow`（投影片拼圖用）與 `edge-tts`（角色語音），不會動到系統的 Python；Cambly 登入視窗直接用電腦上的 Chrome／Edge。」
 3. 只有在 Python 3.12+ 不存在、需要用系統套件管理器安裝時，才再單獨取得同意。
 4. 進行中更新 `<workspace>/.aoa/activity.json`（工作區建立之後），讓工作台顯示你正在做什麼。
 
@@ -43,7 +43,7 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 1. 找 **3.12 或更新**的 Python（3.13、3.14 都可以，不要只找 3.12）：Windows 依序試 `py -3 --version`、`python --version`；macOS／Linux 試 `python3 --version`。版本低於 3.12 視同找不到。
    - 找不到 → 取得同意後安裝（Windows：`winget install -e --id Python.Python.3.12`；macOS：`brew install python@3.12`；Linux 用發行版套件管理器），或改用已安裝的 `uv`（`uv venv --python 3.12`）。
 2. 建立虛擬環境（已存在就沿用）：`<python> -m venv <APP>/backend/.venv`
-3. 安裝：`<venv 的 python> -m pip install -e "<APP>/backend[collage]"`
+3. 安裝：`<venv 的 python> -m pip install -e "<APP>/backend[collage,tts-edge]"`
    - 不需要 Playwright：登入視窗直接用電腦上的 Chrome／Edge。兩者都沒有時，§5 會處理。
 4. 確認：`<AOA> --help` 能執行。
 
@@ -94,7 +94,7 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 
 1. 打開工作台：<https://tigernaxojr.github.io/jamie-cambly/>（桌面版 Chrome／Edge）。
 2. 按「📁 開啟工作資料夾」，選 **`<WS 的完整路徑>`**（逐字貼出路徑）。
-3. 在「孩子檔案」填興趣、喜歡的角色與最近的生活事件，並決定語音相關的同意選項。
+3. 在「孩子檔案」填興趣、喜歡的角色與最近的生活事件，並決定語音相關的同意選項。角色語音預設是 Edge TTS（速度 0.85）：它會把劇本文字（不含孩子的聲音）送到 Microsoft 的語音服務，所以要家長勾選「允許線上語音朗讀」後，Agent 才會產生音檔；沒勾選時用瀏覽器內建語音。
 4. 在「📚 課程」頁選一課，確認 Agent 萃取的課綱後按「▶ 複習這一課」。
 5. 完成後跟我說「**回顧並備課**」，我就會依 [english-coach](../english-coach/SKILL.md) 工作流 D 備好前 2 集。
 

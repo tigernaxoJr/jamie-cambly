@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "audio-manifest.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "AudioLine": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "speaker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "voice": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rate": {
+          "pattern": "^[+-][0-9]{1,2}%$",
+          "type": "string"
+        },
+        "file": {
+          "pattern": "^[0-9a-f]{16}\\.mp3$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "voice",
+        "rate",
+        "file"
+      ],
+      "title": "AudioLine",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "audio/manifest.json — pre-generated lines (CLI `speech tts-episode` writes). The workbench plays\nthe file whose `text` matches the line it is about to say, so an edited line never plays stale audio.",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "provider": {
+      "const": "edge_tts",
+      "type": "string"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/AudioLine"
+      },
+      "type": "array"
+    },
+    "generatedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider",
+    "generatedAt"
+  ],
+  "title": "AudioManifest",
+  "type": "object"
+}

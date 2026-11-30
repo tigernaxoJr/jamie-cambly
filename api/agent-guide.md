@@ -31,6 +31,9 @@ the local CLI `aoa-english` enforces every rule.
    state changes go through `aoa-english curriculum import` / `feedback apply`.
 3. **Everything you write must pass the schemas** (copies in `<workspace>/.aoa/schemas/`, also listed in
    [index.json](index.json)). Finish with `aoa-english validate <workspace>` → 0 errors.
+   Character voices default to Edge TTS at 0.85×: after writing an episode, run
+   `aoa-english speech tts-episode <workspace> <episodeId>` (it needs the parent's `onlineTtsConsent`;
+   if it refuses, tell the parent why and leave `workspace.json` alone).
 4. **Do not open `sessions/*/recordings/`** unless the child or parent explicitly asks for a
    pronunciation check that time.
 5. **No quizzes, scores or red crosses.** Feedback uses in-character recasting and at most two gentle
