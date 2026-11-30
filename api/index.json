@@ -24,7 +24,8 @@
     "audioManifest": "schemas/audio-manifest.schema.json",
     "systemSessions": "schemas/system-sessions.schema.json",
     "systemWorkspaces": "schemas/system-workspaces.schema.json",
-    "agentLoginStatus": "schemas/agent-login-status.schema.json"
+    "agentLoginStatus": "schemas/agent-login-status.schema.json",
+    "agentUsage": "schemas/agent-usage.schema.json"
   },
   "pathsAreRelativeTo": "this index.json"
 }

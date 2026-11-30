@@ -113,7 +113,7 @@ aoa-english cambly status <workspace>
    - **句型與變化形**：不只收錄單一主要文法公式，也收錄投影片中教到的**問答配對、肯定／否定／疑問變化、人稱或時態變化**（若為不同教學句型，拆成獨立的 `GrammarTarget`；若屬同一句型的變化，於 `pattern` 說清並在 `examples` 完整列出各種變化例句）。
    - 每個項目皆填寫 `sourceSlides` 頁碼與投影片原例句，方便家長核對。
 3. 先執行 `aoa-english targets list <workspace>` 取得既有目標 ID：
-   - **單字／片語**：ID 為 `vocab:<lemma-slug>`（lemma 小寫，空白、撇號等非英數字元改 `-`），同一個 lemma 跨課程沿用同一 ID；填寫 `lemma` 與常見屈折形 `forms`。
+   - **單字／片語**：ID 為 `vocab:<lemma-slug>`（lemma 小寫、重音字母還原成基本字母如 `éclair` → `eclair`，空白、撇號等非英數字元改 `-`），同一個 lemma 跨課程沿用同一 ID；填寫 `lemma` 與常見屈折形 `forms`。
    - **文法／句型**：若既有 `grammar:*` 描述的是同一個句型，**沿用該 ID**；確定是新句型或獨立句型變化才建立新的 `grammar:<slug>`。
 4. 依照 `<workspace>/.aoa/schemas/curriculum.schema.json` 寫出（修改既有課綱時務必更新 `extractedAt`，家長先前的確認才會失效、重新請家長確認） `<workspace>/lessons/<slug>/curriculum.json`（為每個單字／片語補上台灣學生易懂的生活畫面提示 `vividCue`）。
 5. **不要直接編輯 `mastery.json`**。改為執行：
