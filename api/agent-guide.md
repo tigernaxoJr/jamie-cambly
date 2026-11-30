@@ -19,7 +19,7 @@ the local CLI `aoa-english` enforces every rule.
 | :--- | :--- |
 | First-time setup / repair (install, workspace, Cambly login) | [skills/aoa-setup/SKILL.md](skills/aoa-setup/SKILL.md) |
 | Sync Cambly slides and extract `curriculum.json` | [skills/cambly-sync/SKILL.md](skills/cambly-sync/SKILL.md) |
-| Write episodes, post-practice feedback, "回顧並備課", pre-class "預習下一堂" (`plan-targets --preview`) | [skills/english-coach/SKILL.md](skills/english-coach/SKILL.md) |
+| Write episodes, post-practice feedback, "回顧並備課", pre-class "預習下一堂" (`plan-targets --preview`), "複習指定的課" (`plan-targets --lesson <slug>`) | [skills/english-coach/SKILL.md](skills/english-coach/SKILL.md) |
 
 ## Hard rules
 

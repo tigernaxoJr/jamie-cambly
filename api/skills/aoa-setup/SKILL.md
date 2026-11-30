@@ -95,7 +95,7 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 1. 打開工作台：<https://tigernaxojr.github.io/jamie-cambly/>（桌面版 Chrome／Edge）。
 2. 按「📁 開啟工作資料夾」，選 **`<WS 的完整路徑>`**（逐字貼出路徑）。
 3. 在「孩子檔案」填興趣、喜歡的角色與最近的生活事件，並決定語音相關的同意選項。
-4. 在「進度」頁確認 Agent 萃取的課綱。
+4. 在「📚 課程」頁選一課，確認 Agent 萃取的課綱後按「▶ 複習這一課」。
 5. 完成後跟我說「**回顧並備課**」，我就會依 [english-coach](../english-coach/SKILL.md) 工作流 D 備好前 2 集。
 
 同時列出：安裝位置 `<APP>`、是否已加上憑證拒讀規則，以及任何被跳過的步驟。

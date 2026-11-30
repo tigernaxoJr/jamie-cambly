@@ -1,6 +1,6 @@
 ---
 name: english-coach
-description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集，以及「預習下一堂」在上課前先聽過新單字。
+description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集，「預習下一堂」在上課前先聽過新單字，以及「複習指定的課」針對家長在工作台選的某一課出劇集。
 ---
 
 # AOA English Coach — Agent 操作指引
@@ -128,3 +128,15 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - 劇集 `title` 加上「預習」字樣（例如「🔭 預習：…」），讓家長和孩子在劇集列表一眼分得出來。
 3. 執行 `aoa-english validate <workspace>`。孩子練完後照**工作流 C** 寫回饋並套用：預習時聽懂的字一樣可以從 `seen` 升到 `understood`，上完課回來的複習劇集就會從下一個階段接著練。
 4. 更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了哪一集、預習了哪幾個字。
+
+## 6. 工作流 F：「複習指定的課」
+
+工作台的「📚 課程」頁讓家長選一課來複習。選的不是剛上完的課（也不是下一堂）時，家長會複製這個指令，請你替**那一課**備劇集。
+
+1. 取得目標：
+   ```bash
+   aoa-english plan-targets <workspace> --lesson <slug>
+   ```
+   `<slug>` 是 `lessons/` 底下的資料夾名稱（指令裡會寫好）。目標全部來自這一課（輸出 `"focus": "lesson"`、`source: "selected_lesson"`），沒有舊課比例，也沒有預習暖身；課綱必須已經家長確認。
+2. 依**工作流 B** 編排（預設 2 集，每集都重新執行上面的指令），劇情一樣嵌入學生的興趣與生活事件。工作台會把「目標大多來自這一課」的劇集列在這一課底下。
+3. 執行 `aoa-english validate <workspace>`，更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了什麼。孩子練完後照**工作流 C** 寫回饋並套用。

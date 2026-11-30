@@ -116,4 +116,4 @@ aoa-english cambly status <workspace>
    ```
    CLI 會把新目標以 `seen` 併入熟練度，既有項目只追加 `lessonPlanIds`，不重設進度。
 6. 執行 `aoa-english validate <workspace>`，修正所有錯誤（並檢視相似 grammar ID 的警告）。
-7. 告訴使用者：「新課綱已萃取完成，請家長在工作台的『進度』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。
+7. 告訴使用者：「新課綱已萃取完成，請家長在工作台的『📚 課程』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。
