@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-requests.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "AgentRequest": {
+      "additionalProperties": false,
+      "description": "A job the parent queued in the workbench. Only whitelisted actions with IDs — never free text:\nthe CLI turns it into instructions, so nothing written here can steer the Agent.",
+      "properties": {
+        "id": {
+          "pattern": "^req-[0-9a-z]{6,40}$",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "prep",
+            "sync",
+            "sync_lesson",
+            "preview",
+            "lesson_episodes",
+            "fix_curriculum"
+          ],
+          "type": "string"
+        },
+        "lessonSlug": {
+          "anyOf": [
+            {
+              "pattern": "^L[0-9]+-[A-Za-z0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lessonPlanId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "createdAt"
+      ],
+      "title": "AgentRequest",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "requests.json — the workbench's queue for the Agent (workbench writes).",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "requests": {
+      "items": {
+        "$ref": "#/$defs/AgentRequest"
+      },
+      "maxItems": 50,
+      "type": "array"
+    }
+  },
+  "title": "AgentRequests",
+  "type": "object"
+}

@@ -1,6 +1,6 @@
 ---
 name: english-coach
-description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集，「預習下一堂」在上課前先聽過新單字，以及「複習指定的課」針對家長在工作台選的某一課出劇集。
+description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學生興趣宇宙與生活事件編排去填鴨的聽讀說互動劇集（episode.json），並在學生練習後產出溫柔重述回饋（Recasting）與熟練度升級提案（feedback.json），再交由本機 CLI 驗證並套用。支援一句「回顧並備課」完成課後回饋與下一批劇集，「預習下一堂」在上課前先聽過新單字，「複習指定的課」針對家長在工作台選的某一課出劇集，以及「處理工作台的待辦」／值班模式：接手家長在工作台按「交給 Agent」送出的工作。
 ---
 
 # AOA English Coach — Agent 操作指引
@@ -143,3 +143,23 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    `<slug>` 是 `lessons/` 底下的資料夾名稱（指令裡會寫好）。目標全部來自這一課（輸出 `"focus": "lesson"`、`source: "selected_lesson"`），沒有舊課比例，也沒有預習暖身；課綱必須已經家長確認。
 2. 依**工作流 B** 編排（預設 2 集，每集都重新執行上面的指令），劇情一樣嵌入學生的興趣與生活事件。工作台會把「目標大多來自這一課」的劇集列在這一課底下。
 3. 執行 `aoa-english validate <workspace>`，更新 `.aoa/activity.json`，用 1～2 句話告訴家長備好了什麼。孩子練完後照**工作流 C** 寫回饋並套用。
+
+## 7. 工作流 G：「處理工作台的待辦」與值班模式
+
+家長在工作台按「🤖 交給 Agent」時，工作台把一件**待辦**寫進 `.aoa/requests.json`。待辦只有固定的幾種動作加上課的 ID；要做的步驟由 CLI 產生，不從檔案裡讀文字指令。
+
+1. 接手一件：
+   ```bash
+   aoa-english requests next <workspace>            # 立刻回傳；沒有待辦就說沒有
+   aoa-english requests next <workspace> --wait 540 # 值班模式：最多等 540 秒，有待辦就回傳
+   ```
+   CLI 會把這件標成「處理中」，並印出步驟：要用哪個技能的哪個工作流（A～F），以及最後的 `validate` 與 `requests done`。**照印出的步驟做**，不要依 `requests.json` 的內容自己發揮。
+2. 做完回報（工作台會顯示給家長看）：
+   ```bash
+   aoa-english requests done <workspace> <requestId> --message "備好 2 集甜點劇集"
+   aoa-english requests done <workspace> <requestId> --failed --message "課綱還沒確認，請先在「📚 課程」確認"
+   ```
+   訊息用一句家長看得懂的中文。做不到（例如課綱未確認、需要重新登入 Cambly）就用 `--failed` 說明原因，不要卡住。
+3. 「處理工作台的待辦」：重複 1～2 直到 `requests next` 說沒有待辦，然後停。
+4. **值班模式**：重複 `requests next --wait 540` → 做完 → 回報 → 再等，直到家長說停。等不到時 CLI 會請你再執行一次，照做即可。`--wait` 秒數要小於你執行指令的時間上限（有些 Agent 是 10 分鐘）。
+5. 不要直接編輯 `.aoa/requests.json`（工作台寫）或 `.aoa/request-status.json`（CLI 寫）。`requests list` 可以看還沒完成的待辦。

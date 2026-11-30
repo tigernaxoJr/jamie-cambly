@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "request-status.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "RequestProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "taken",
+            "done",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "takenAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status",
+        "takenAt"
+      ],
+      "title": "RequestProgress",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "request-status.json — how far the Agent got with each request (CLI `requests next/done` writes).",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "requests": {
+      "patternProperties": {
+        "^req-[0-9a-z]{6,40}$": {
+          "$ref": "#/$defs/RequestProgress"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "title": "RequestStatus",
+  "type": "object"
+}
