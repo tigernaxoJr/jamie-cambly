@@ -20,7 +20,7 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 2. **開始前只問一次**，之後不要逐步打斷：
    - 孩子的**暱稱**（不要全名）。
    - 工作區位置：直接提出預設值（見 §3），家長沒意見就用預設值。
-   - **一次說明並取得安裝同意**：「我會在專案的 `.venv` 安裝 `pydantic`、`httpx`、`playwright`（登入視窗用）與 `pillow`（投影片拼圖用），不會動到系統的 Python；登入視窗優先使用電腦上已安裝的 Chrome／Edge。」
+   - **一次說明並取得安裝同意**：「我會在專案的 `.venv` 安裝 `pydantic`、`httpx` 與 `pillow`（投影片拼圖用），不會動到系統的 Python；Cambly 登入視窗直接用電腦上的 Chrome／Edge。」
 3. 只有在 Python 3.12+ 不存在、需要用系統套件管理器安裝時，才再單獨取得同意。
 4. 進行中更新 `<workspace>/.aoa/activity.json`（工作區建立之後），讓工作台顯示你正在做什麼。
 
@@ -43,8 +43,8 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 1. 找 **3.12 或更新**的 Python（3.13、3.14 都可以，不要只找 3.12）：Windows 依序試 `py -3 --version`、`python --version`；macOS／Linux 試 `python3 --version`。版本低於 3.12 視同找不到。
    - 找不到 → 取得同意後安裝（Windows：`winget install -e --id Python.Python.3.12`；macOS：`brew install python@3.12`；Linux 用發行版套件管理器），或改用已安裝的 `uv`（`uv venv --python 3.12`）。
 2. 建立虛擬環境（已存在就沿用）：`<python> -m venv <APP>/backend/.venv`
-3. 安裝：`<venv 的 python> -m pip install -e "<APP>/backend[cambly-login,collage]"`
-   - 不需要另外執行 `playwright install`：登入視窗會先用電腦上的 Chrome／Edge。兩者都沒有時，§5 會處理。
+3. 安裝：`<venv 的 python> -m pip install -e "<APP>/backend[collage]"`
+   - 不需要 Playwright：登入視窗直接用電腦上的 Chrome／Edge。兩者都沒有時，§5 會處理。
 4. 確認：`<AOA> --help` 能執行。
 
 ## 3. 建立學生工作區（`<WS>`）
@@ -67,13 +67,15 @@ description: AOA English Coach 首次設定技能（由 Agent 代勞）。家長
 ## 5. Cambly 登入（家長在視窗裡登入）
 
 1. 讀 `<WS>/.aoa/cambly-status.json`：`"state": "valid"` → 跳到 §6。
-2. 先告訴家長：「我要開一個 Cambly 登入視窗，請在視窗裡正常登入；完成後視窗會自動關閉（最多等 10 分鐘）。」
+2. 先告訴家長：「我要用這台電腦的 Chrome 開一個全新的 Cambly 視窗。請在裡面正常登入（可以用 Google 登入），**看到 Cambly 首頁後把這個視窗關掉**，我才會繼續。沒看到視窗的話，請看工作列上的 Chrome 圖示，它可能開在其他視窗後面。」
+   - 為什麼要家長自己關窗：Google 會拒絕在被自動化控制的瀏覽器裡登入（Playwright／WebDriver，甚至單純帶 `--remote-debugging-port`，都會讓 `navigator.webdriver` 變成 true），所以登入時 CLI 完全不控制瀏覽器，只能等視窗關閉後再讀取。
 3. 執行 `<AOA> cambly login <WS>`：
    - 這個指令會**等待最多 10 分鐘**：用背景執行，或把指令逾時設為 11 分鐘以上。**不要提早中止**，也不要在等待時重複開第二個視窗。
    - 成功時輸出只有「登入成功…目前課程：…」。session 由 CLI 直接存到工作區之外，你不會、也不應該看到它。
 4. 失敗處理：
-   - 「找不到可用的 Chrome／Edge」→ 執行 `<venv 的 python> -m playwright install chromium` 後重試一次。
-   - 「登入逾時」→ 問家長是否要再開一次視窗。
+   - 「找不到 Chrome 或 Edge」→ 取得同意後安裝 Google Chrome（Windows：`winget install -e --id Google.Chrome`），或設定 `AOA_ENGLISH_BROWSER` 指向已安裝的 Chromium 系瀏覽器，再重試。
+   - 「沒有在登入視窗中取得 Cambly 登入」→ 家長可能還沒登入就關窗、或超過 10 分鐘沒關窗。問家長是否要再開一次。
+   - 家長說 Google 仍顯示「瀏覽器可能不安全」→ 改用 Cambly 帳號密碼登入，或改用下面的 `set-session`（在家長平常的瀏覽器登入後複製 cookie）。
    - 「沒有自動取得 Cambly userId」→ 再執行一次；仍失敗時，請家長在瀏覽器開發者工具的網路請求 `/api/enrollments?userId=...` 找到 24 碼 userId（userId 不是機密），再執行 `<AOA> cambly login <WS> --user-id <userId>`。
    - 家長不想用登入視窗 → 改用 cambly-sync §2 方式 B。`set-session` 需要隱藏輸入，**必須由家長自己在終端機執行**，不要代為執行。
 

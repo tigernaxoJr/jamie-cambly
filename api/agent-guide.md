@@ -42,7 +42,8 @@ the local CLI `aoa-english` enforces every rule.
 
 `0` ok · `1` error · `2` some feedback proposals rejected (fix and rerun — safe) · `3` Cambly login
 needed: run `aoa-english cambly login <workspace>` yourself (in the background — it waits up to 10 min);
-it opens a one-time browser window where the **parent** logs in. You never see the session.
+it opens a fresh, non-automated Chrome/Edge window where the **parent** logs in (Google login works) and
+then **closes the window** — tell them that. You never see the session.
 
 Tell the workbench what you are doing by writing `.aoa/activity.json`
 (`{ "message": "…", "waitingForUser": false, "step": "plan_episode", "updatedAt": "…" }`).

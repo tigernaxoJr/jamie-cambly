@@ -1,6 +1,6 @@
 ---
 name: cambly-sync
-description: 取得與同步 Cambly 課程資料與投影片的 AOA 技能。包含長效 session 一次登入持久複用（Playwright 一次性視窗登入或終端機隱藏輸入備援）、憑證存放於工作區之外、401 過期處理、嚴禁憑證外洩至 LLM context 的安全規則，以及從 enrollments → curriculums → lesson_plans → CloudFront 投影片下載、萃取 curriculum.json 並交由 CLI 匯入熟練度的完整流程。
+description: 取得與同步 Cambly 課程資料與投影片的 AOA 技能。包含長效 session 一次登入持久複用（系統 Chrome／Edge 一次性暫存視窗登入，支援 Google 登入；或終端機隱藏輸入備援）、憑證存放於工作區之外、401 過期處理、嚴禁憑證外洩至 LLM context 的安全規則，以及從 enrollments → curriculums → lesson_plans → CloudFront 投影片下載、萃取 curriculum.json 並交由 CLI 匯入熟練度的完整流程。
 ---
 
 # Cambly Sync — 取得與同步 Cambly 課程技能
@@ -33,22 +33,22 @@ description: 取得與同步 Cambly 課程資料與投影片的 AOA 技能。包
 
 提供兩種方式，優先使用方式 A；若使用者手邊已有 `session` 或不想用登入視窗，改用方式 B。方式 A 由**你執行指令、家長在視窗裡登入**；方式 B 必須由家長自己在終端機操作。兩者都要在宿主機進行（Docker 容器內沒有 GUI）。
 
-### 方式 A：Playwright 一次性視窗登入（推薦，免開 F12）
+### 方式 A：一次性登入視窗（推薦，免開 F12，可用 Google 登入）
 
-1. 確認本機 `backend/.venv` 已安裝 `cambly-login` 選配（`playwright`）。尚未安裝時先取得使用者同意後安裝（完整安裝流程見 [aoa-setup](../aoa-setup/SKILL.md)）。
-2. 先告訴家長「我要開 Cambly 登入視窗，請在視窗裡登入」，再由你執行（指令最多等待 10 分鐘：用背景執行或把逾時設為 11 分鐘以上，不要提早中止）：
+1. 確認電腦上有 Chrome 或 Edge（不需要 Playwright；完整安裝流程見 [aoa-setup](../aoa-setup/SKILL.md)）。
+2. 先告訴家長「我要用 Chrome 開 Cambly 登入視窗，請在視窗裡登入，**看到 Cambly 首頁後把視窗關掉**」，再由你執行（指令最多等待 10 分鐘：用背景執行或把逾時設為 11 分鐘以上，不要提早中止）：
    ```bash
    aoa-english cambly login <workspace>
    ```
-3. 指令會開啟一個**一次性**瀏覽器視窗導向 `https://www.cambly.com/`：
-   - 請使用者**親自正常登入**（支援帳號密碼、Google OAuth 與驗證碼，不繞過任何驗證）。
-   - 登入完成後，CLI 只從 browser context 讀出 `cambly.com` 的 `session` cookie 與 `userId`，寫入工作區外的憑證檔，並更新 `<workspace>/.aoa/cambly-status.json`。
-   - 視窗關閉後暫存的瀏覽器資料即被刪除（不保留 Google 等第三方登入態）。
+3. 指令會用電腦上的 Chrome／Edge 搭配**一次性暫存 profile** 開啟 `https://www.cambly.com/`：
+   - 登入時瀏覽器以一般方式啟動，不帶任何自動化或除錯參數。Google 會拒絕在被自動化控制的瀏覽器裡登入：Playwright／WebDriver，甚至單純帶 `--remote-debugging-port`，都會讓 `navigator.webdriver` 變成 true。
+   - 請使用者**親自正常登入**（支援帳號密碼、Google OAuth 與驗證碼，不繞過任何驗證），然後關閉視窗。
+   - 視窗關閉後，CLI 以無頭模式重開同一個暫存 profile，只讀出 `cambly.com` 的 `session` cookie 與 `userId`，寫入工作區外的憑證檔並更新 `<workspace>/.aoa/cambly-status.json`，接著刪除整個暫存 profile（不保留 Google 等第三方登入態）。家長平常的瀏覽器資料不會被開啟或讀取。
 4. 後續執行同步時自動複用憑證，無需再次開啟瀏覽器。
 
 ### 方式 B：終端機隱藏輸入貼上 `session`（零額外依賴備援）
 
-若使用者已有 `session` 或不想安裝 Playwright，引導使用者在自己的瀏覽器執行 3 步驟：
+若使用者已有 `session`、沒有 Chrome／Edge，或想直接用自己平常的瀏覽器登入，引導使用者在自己的瀏覽器執行 3 步驟：
 1. 登入 `https://www.cambly.com/`。
 2. 按 `F12` 開啟開發者工具 → **Application（應用程式）** → **Cookies** → `https://www.cambly.com`。
 3. 複製名為 `session` 的值（以及從網路請求 `/api/enrollments?userId=...` 取得 `userId`）。
