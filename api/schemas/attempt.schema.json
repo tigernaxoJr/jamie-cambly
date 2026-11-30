@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attempt.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "AttemptTurn": {
+      "additionalProperties": false,
+      "properties": {
+        "turnId": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "subtitleLevelUsed": {
+          "default": "hidden",
+          "enum": [
+            "hidden",
+            "keywords",
+            "full"
+          ],
+          "type": "string"
+        },
+        "scaffoldingShown": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScaffoldingShown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "responseMode": {
+          "default": "skipped",
+          "enum": [
+            "voice",
+            "chips",
+            "typed",
+            "skipped"
+          ],
+          "type": "string"
+        },
+        "transcript": {
+          "default": "",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "asrProvider": {
+          "anyOf": [
+            {
+              "enum": [
+                "tier0_browser",
+                "tier1_faster_whisper"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "matchedBranchId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detectedTargetIds": {
+          "items": {
+            "pattern": "^(?:vocab|grammar):[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "recordingPath": {
+          "anyOf": [
+            {
+              "maxLength": 260,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "turnId"
+      ],
+      "title": "AttemptTurn",
+      "type": "object"
+    },
+    "MissionCheckInResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "responseMode": {
+          "enum": [
+            "chips",
+            "voice",
+            "typed"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "responseMode",
+        "value"
+      ],
+      "title": "MissionCheckInResponse",
+      "type": "object"
+    },
+    "ScaffoldingShown": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "startersTapped": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "ScaffoldingShown",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "attempt.json — the student's interaction record (written by the workbench).",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "in_progress",
+        "completed",
+        "abandoned"
+      ],
+      "type": "string"
+    },
+    "startedAt": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "completedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "missionCheckInResponse": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MissionCheckInResponse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "turns": {
+      "items": {
+        "$ref": "#/$defs/AttemptTurn"
+      },
+      "type": "array"
+    },
+    "funRating": {
+      "anyOf": [
+        {
+          "enum": [
+            "love",
+            "like",
+            "meh"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "episodeId",
+    "status",
+    "startedAt"
+  ],
+  "title": "Attempt",
+  "type": "object"
+}

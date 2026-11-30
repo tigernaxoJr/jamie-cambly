@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "lessonPlanId": "61bbd07fbbbebdec8ed71e21",
+  "curriculumTitle": "Intermediate English 2",
+  "lessonIndex": 45,
+  "title": "A Bumpy Overseas Flight",
+  "topic": "Describing feelings and events during travel",
+  "targetVocab": [
+    {
+      "id": "vocab:bumpy",
+      "lemma": "bumpy",
+      "term": "bumpy",
+      "forms": [
+        "bumpy",
+        "bumpier",
+        "bumpiest"
+      ],
+      "partOfSpeech": "adjective",
+      "meaningZh": "顛簸的",
+      "vividCue": "像車子開過石頭路或飛機遇到亂流上下晃動",
+      "sourceExample": "The flight was really bumpy.",
+      "sourceSlides": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "vocab:nervous",
+      "lemma": "nervous",
+      "term": "nervous",
+      "forms": [
+        "nervous"
+      ],
+      "partOfSpeech": "adjective",
+      "meaningZh": "緊張的",
+      "vividCue": "上台前心臟砰砰跳",
+      "sourceSlides": [
+        5
+      ]
+    },
+    {
+      "id": "vocab:seatbelt",
+      "lemma": "seatbelt",
+      "term": "seatbelt",
+      "forms": [
+        "seatbelt",
+        "seatbelts",
+        "seat belt"
+      ],
+      "partOfSpeech": "noun",
+      "meaningZh": "安全帶",
+      "sourceSlides": [
+        6
+      ]
+    }
+  ],
+  "targetGrammar": [
+    {
+      "id": "grammar:past-feeling-when-clause",
+      "pattern": "I was [feeling] when [past event].",
+      "explanationZh": "描述某件過去的事情發生時，當時的感受",
+      "examples": [
+        "I was nervous when the plane shook."
+      ],
+      "sourceSlides": [
+        7
+      ]
+    }
+  ],
+  "extractedAt": "2026-11-29T15:10:00Z"
+}

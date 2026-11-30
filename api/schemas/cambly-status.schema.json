@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cambly-status.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "additionalProperties": false,
+  "description": "cambly-status.json — non-secret Cambly login/sync state (CLI writes). Never contains the session.",
+  "properties": {
+    "authenticated": {
+      "default": false,
+      "type": "boolean"
+    },
+    "state": {
+      "default": "missing",
+      "enum": [
+        "valid",
+        "expired",
+        "missing"
+      ],
+      "type": "string"
+    },
+    "lastVerifiedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lastSyncAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "activeCurriculumTitle": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "nextLessonId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "CamblyStatus",
+  "type": "object"
+}

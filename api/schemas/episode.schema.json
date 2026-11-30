@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "episode.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "Branch": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "matchKeywords": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "reply": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "replyAudioPath": {
+          "anyOf": [
+            {
+              "maxLength": 260,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "matchKeywords",
+        "reply"
+      ],
+      "title": "Branch",
+      "type": "object"
+    },
+    "MicroMission": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "promptZh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "targetExpression": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "promptZh",
+        "targetExpression"
+      ],
+      "title": "MicroMission",
+      "type": "object"
+    },
+    "MissionCheckIn": {
+      "additionalProperties": false,
+      "properties": {
+        "missionId": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "line": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "missionId",
+        "line"
+      ],
+      "title": "MissionCheckIn",
+      "type": "object"
+    },
+    "Scaffolding": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "starters": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missionBadges": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "Scaffolding",
+      "type": "object"
+    },
+    "Sprite": {
+      "additionalProperties": false,
+      "properties": {
+        "sheet": {
+          "maxLength": 260,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+          "type": "string"
+        },
+        "frame": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet",
+        "frame"
+      ],
+      "title": "Sprite",
+      "type": "object"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "speaker": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sceneEmoji": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sprite": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sprite"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "targetIds": {
+          "description": "The first entry is the turn's primary target.",
+          "items": {
+            "pattern": "^(?:vocab|grammar):[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "keywords": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hintZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "audioPath": {
+          "anyOf": [
+            {
+              "maxLength": 260,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "promptType": {
+          "default": "listen",
+          "enum": [
+            "listen",
+            "choose",
+            "speak",
+            "speak_or_choose"
+          ],
+          "type": "string"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scaffolding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scaffolding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "branches": {
+          "items": {
+            "$ref": "#/$defs/Branch"
+          },
+          "type": "array"
+        },
+        "fallbackReply": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "speaker",
+        "text"
+      ],
+      "title": "Turn",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "episode.json — a 5–10 minute listen/read/speak episode written by the Agent.",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "worldTheme": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sourceLessonIds": {
+      "items": {
+        "pattern": "^[A-Za-z0-9]+$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "targetIds": {
+      "items": {
+        "pattern": "^(?:vocab|grammar):[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "usedLifeEventIds": {
+      "items": {
+        "pattern": "^life-[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "missionCheckIn": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MissionCheckIn"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "turns": {
+      "items": {
+        "$ref": "#/$defs/Turn"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "type": "array"
+    },
+    "closingMission": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MicroMission"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "createdAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "episodeId",
+    "title",
+    "targetIds",
+    "turns",
+    "createdAt"
+  ],
+  "title": "Episode",
+  "type": "object"
+}

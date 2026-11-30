@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "pendingMission": {
+    "id": "mission-001",
+    "episodeId": "2026-11-29-dino-dinner",
+    "promptZh": "晚餐時試著說一句：It tastes like...",
+    "targetExpression": "It tastes like chicken!",
+    "assignedAt": "2026-11-29T15:30:00Z"
+  },
+  "missionHistory": [],
+  "usedLifeEventIds": [],
+  "appliedFeedbackEpisodeIds": [
+    "2026-11-29-dino-dinner"
+  ],
+  "updatedAt": "2026-11-29T15:30:00Z"
+}

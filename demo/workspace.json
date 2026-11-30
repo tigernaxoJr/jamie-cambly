@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "workspaceId": "7c0e7b9e-3f4f-4c55-9f0a-2d2a3f0b6c11",
+  "mode": "A",
+  "speech": {
+    "ttsTier": "tier0_browser",
+    "asrTier": "tier0_browser",
+    "speechRate": 0.9,
+    "onlineTtsConsent": false,
+    "onlineAsrConsent": true,
+    "localModelInstallConsent": false
+  },
+  "updatedAt": "2026-11-29T15:00:00Z"
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "student.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "LifeEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^life-[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "type": "string"
+        },
+        "note": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "note"
+      ],
+      "title": "LifeEvent",
+      "type": "object"
+    },
+    "Persona": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        "role": {
+          "default": "",
+          "type": "string"
+        },
+        "voiceHint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spritesheet": {
+          "anyOf": [
+            {
+              "maxLength": 260,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Persona",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "student.json — nickname only; no full name, school, address or precise location.",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "nickname": {
+      "maxLength": 40,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ageGroup": {
+      "default": "elementary_mid",
+      "enum": [
+        "preschool",
+        "elementary_low",
+        "elementary_mid",
+        "elementary_high",
+        "junior_high"
+      ],
+      "type": "string"
+    },
+    "nativeLanguage": {
+      "default": "zh-TW",
+      "type": "string"
+    },
+    "englishRatio": {
+      "default": 0.7,
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "interests": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "favoritePersona": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Persona"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "recentLifeEvents": {
+      "items": {
+        "$ref": "#/$defs/LifeEvent"
+      },
+      "type": "array"
+    },
+    "updatedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "nickname",
+    "updatedAt"
+  ],
+  "title": "StudentProfile",
+  "type": "object"
+}

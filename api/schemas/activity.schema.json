@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "activity.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "additionalProperties": false,
+  "description": "activity.json — what the Agent is doing (aligned with the AOA activity contract; Agent writes).",
+  "properties": {
+    "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "waitingForUser": {
+      "default": false,
+      "type": "boolean"
+    },
+    "step": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z_]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "episodeId": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "updatedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "message",
+    "updatedAt"
+  ],
+  "title": "ActivityStatus",
+  "type": "object"
+}

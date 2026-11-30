@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "items": {
+    "vocab:bumpy": {
+      "kind": "vocab",
+      "term": "bumpy",
+      "lessonPlanIds": [
+        "61bbd07fbbbebdec8ed71e21"
+      ],
+      "stage": "understood",
+      "exposures": 1,
+      "spokenCount": 0,
+      "firstSeenAt": "2026-11-29T15:10:00Z",
+      "lastPracticedAt": "2026-11-29T15:30:00Z",
+      "history": [
+        {
+          "from": "seen",
+          "to": "understood",
+          "episodeId": "2026-11-29-dino-dinner",
+          "turnId": "t3",
+          "evidence": "branch b1 with subtitles hidden",
+          "quote": "bumpy road",
+          "at": "2026-11-29T15:30:00Z"
+        }
+      ]
+    },
+    "vocab:nervous": {
+      "kind": "vocab",
+      "term": "nervous",
+      "lessonPlanIds": [
+        "61bbd07fbbbebdec8ed71e21"
+      ],
+      "stage": "seen",
+      "exposures": 0,
+      "spokenCount": 0,
+      "firstSeenAt": "2026-11-29T15:10:00Z",
+      "history": []
+    },
+    "vocab:seatbelt": {
+      "kind": "vocab",
+      "term": "seatbelt",
+      "lessonPlanIds": [
+        "61bbd07fbbbebdec8ed71e21"
+      ],
+      "stage": "seen",
+      "exposures": 0,
+      "spokenCount": 0,
+      "firstSeenAt": "2026-11-29T15:10:00Z",
+      "history": []
+    },
+    "grammar:past-feeling-when-clause": {
+      "kind": "grammar",
+      "term": "I was [feeling] when [past event].",
+      "lessonPlanIds": [
+        "61bbd07fbbbebdec8ed71e21"
+      ],
+      "stage": "seen",
+      "exposures": 0,
+      "spokenCount": 0,
+      "firstSeenAt": "2026-11-29T15:10:00Z",
+      "history": []
+    }
+  },
+  "updatedAt": "2026-11-29T15:30:00Z"
+}

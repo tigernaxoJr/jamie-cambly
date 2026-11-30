@@ -1,0 +1,119 @@
+---
+name: cambly-sync
+description: 取得與同步 Cambly 課程資料與投影片的 AOA 技能。包含長效 session 一次登入持久複用（Playwright 一次性視窗登入或終端機隱藏輸入備援）、憑證存放於工作區之外、401 過期處理、嚴禁憑證外洩至 LLM context 的安全規則，以及從 enrollments → curriculums → lesson_plans → CloudFront 投影片下載、萃取 curriculum.json 並交由 CLI 匯入熟練度的完整流程。
+---
+
+# Cambly Sync — 取得與同步 Cambly 課程技能
+
+本技能專門處理「取得 Cambly 登入態（一次登入、長期複用）」與「同步 Cambly 課程投影片至本機工作區（SSOT）」。
+
+---
+
+## 0. 安全與持久登入鐵則（必讀）
+
+1. **登入一次即長期複用**：Cambly 的 `session` cookie 為長效憑證（`_permanent: true`），由 CLI 保存後，後續同步一律直接複用，**不要每次都要求使用者重新登入**。
+2. **僅在 `401 Unauthorized` 才提示重登**：只有當 Cambly API 實際回傳 `401`（或初次尚未登入）時，CLI 才會將 `.aoa/cambly-status.json` 標記為 `expired` / `missing`，此時才引導登入。
+3. **憑證絕不進入 LLM context**：
+   - 憑證存放在**工作區之外**的使用者設定目錄（`%APPDATA%\aoa-english\credentials\` 或 `~/.config/aoa-english/credentials/`）。**禁止**讀取、列出、搜尋或複製該目錄，也不要嘗試找出它的位置。
+   - 禁止請使用者把 `session` 貼進與你的聊天對話；禁止把 `session` 放進任何指令參數、環境變數或檔案。
+   - 你只讀取不含機密的 `<workspace>/.aoa/cambly-status.json` 判斷狀態；所有需要 `session` 的請求一律透過本機 `aoa-english` CLI 執行。
+
+---
+
+## 1. 檢查目前登入狀態
+
+先讀取 `<workspace>/.aoa/cambly-status.json`：
+
+- 若檔案存在且 `"state": "valid"` → 直接跳到 **第 3 節（同步課程）**。
+- 若檔案不存在，或 `"state"` 為 `"missing"` / `"expired"` → 執行 **第 2 節（取得並持久保存 session）**。
+
+---
+
+## 2. 取得並持久保存 Cambly `session`（初次或 401 過期時）
+
+提供兩種方式，優先使用方式 A；若使用者未安裝 Playwright 或手邊已有 `session`，改用方式 B。兩種方式都**需要使用者本人在宿主機操作**（Docker 容器內沒有 GUI）。
+
+### 方式 A：Playwright 一次性視窗登入（推薦，免開 F12）
+
+1. 確認本機 `backend/.venv` 已安裝 `cambly-login` 選配（`playwright`）。尚未安裝時先取得使用者同意後安裝。
+2. 執行本機指令：
+   ```bash
+   aoa-english cambly login <workspace>
+   ```
+3. 指令會開啟一個**一次性**瀏覽器視窗導向 `https://www.cambly.com/`：
+   - 請使用者**親自正常登入**（支援帳號密碼、Google OAuth 與驗證碼，不繞過任何驗證）。
+   - 登入完成後，CLI 只從 browser context 讀出 `cambly.com` 的 `session` cookie 與 `userId`，寫入工作區外的憑證檔，並更新 `<workspace>/.aoa/cambly-status.json`。
+   - 視窗關閉後暫存的瀏覽器資料即被刪除（不保留 Google 等第三方登入態）。
+4. 後續執行同步時自動複用憑證，無需再次開啟瀏覽器。
+
+### 方式 B：終端機隱藏輸入貼上 `session`（零額外依賴備援）
+
+若使用者已有 `session` 或不想安裝 Playwright，引導使用者在自己的瀏覽器執行 3 步驟：
+1. 登入 `https://www.cambly.com/`。
+2. 按 `F12` 開啟開發者工具 → **Application（應用程式）** → **Cookies** → `https://www.cambly.com`。
+3. 複製名為 `session` 的值（以及從網路請求 `/api/enrollments?userId=...` 取得 `userId`）。
+
+然後請使用者**自己在終端機**執行（不要由你代為執行或代為輸入）：
+```bash
+aoa-english cambly set-session <workspace> --user-id <USER_ID>
+```
+CLI 會以隱藏輸入讀取 `session`，寫入工作區外的憑證檔，自動驗證並更新 `.aoa/cambly-status.json`。
+
+> 網頁工作台**不提供**貼上 session 的欄位：工作台只被授權存取學生工作區，無法也不應寫入工作區外的憑證目錄。
+
+---
+
+## 3. 同步 Cambly 課程與投影片
+
+執行本機同步指令（自動複用已保存的長效 `session`）：
+
+```bash
+# 預設：同步「複習課」（nextLessonId 的前一堂，即剛上完的課）＋「預習課」（nextLessonId）
+aoa-english cambly sync <workspace>
+
+# 或手動指定特定 lessonPlanId（可逗號分隔多個）
+aoa-english cambly sync <workspace> --lesson-plan-ids <ID1>,<ID2>
+
+# 僅查詢目前課程進度，不下載圖片
+aoa-english cambly status <workspace>
+```
+
+### 底層資料階層與同步規則（由本機 CLI 執行）
+
+1. **查詢報名進度（Enrollments）**  
+   `GET https://www.cambly.com/api/enrollments?userId={USER_ID}&active=true&scrub=true`  
+   → 取得 `curriculumId` 與 `nextLessonId`（下一堂**尚未上**的課）。
+2. **查詢課程大綱（Curriculums）**  
+   `GET https://www.cambly.com/api/curriculums?ids[]={CURRICULUM_ID}&scrub=true`  
+   → 取得有序的 `lessonPlanIds`，定位 `nextLessonId` 與其前一堂（複習課）。
+3. **查詢單課計畫（Lesson Plans）**  
+   `GET https://www.cambly.com/api/lesson_plans?ids[]={LESSON_PLAN_ID}&viewAs=parent`  
+   → 取得 `title` 與 `lessonModuleIds`。
+   - **必做過濾**：剔除已知不含圖片且會回傳 `403 Forbidden` 的白板模板模組 ID `5bc91ec2cb6a3725665a8363`。
+4. **下載投影片圖片（Modules）**  
+   `GET https://d1s7uzmy2792nq.cloudfront.net/{MODULE_ID}`  
+   → 存為 `<workspace>/lessons/L<lessonIndex>-<lessonPlanId>/slides/01.jpg`, `02.jpg`...，並寫入 `meta.json`（含 `role: "review" | "preview"`）。資料夾名稱由 ID 決定，課名改變也不會產生重複資料夾。
+   - **視覺 Token 優化**：若單課投影片超過 25 張且已安裝 `collage` 選配，CLI 另產標記頁碼的 2x2 拼圖於 `slides/collages/`。
+5. **錯誤處理**：
+   - 若 API 回傳 `401 Unauthorized` 或尚未登入（CLI 結束碼 `3`）：CLI 自動將 `.aoa/cambly-status.json` 更新為 `"state": "expired"` 並停止同步；你只需通知使用者回到第 2 節重新登入一次。
+   - 已下載過的 `slides/` 具備本地快取，重複同步時略過已存在的圖片檔。
+
+---
+
+## 4. 萃取結構化課綱（`curriculum.json`）
+
+投影片同步完成後，檢視尚未有 `curriculum.json` 的 `<workspace>/lessons/<slug>/slides/`：
+
+1. 若有 `collages/` 先讀拼圖概覽；**拼圖上看不清楚的小字，回頭讀原始單張投影片**，不要猜測。
+2. 掃描每一頁投影片，不可遺漏標註的單字、片語、句型與原例句，並在每個項目記錄 `sourceSlides` 頁碼，方便家長核對。
+3. 先執行 `aoa-english targets list <workspace>` 取得既有目標 ID：
+   - **單字**：ID 為 `vocab:<lemma-slug>`（lemma 小寫，空白、撇號等非英數字元改 `-`），同一個 lemma 跨課程沿用同一 ID；填寫 `lemma` 與常見屈折形 `forms`。
+   - **文法**：若既有 `grammar:*` 描述的是同一個句型，**沿用該 ID**；確定是新句型才建立新的 `grammar:<slug>`。
+4. 依照 `<workspace>/.aoa/schemas/curriculum.schema.json` 寫出（修改既有課綱時務必更新 `extractedAt`，家長先前的確認才會失效、重新請家長確認） `<workspace>/lessons/<slug>/curriculum.json`（為每個單字補上台灣學生易懂的生活畫面提示 `vividCue`）。
+5. **不要直接編輯 `mastery.json`**。改為執行：
+   ```bash
+   aoa-english curriculum import <workspace> <slug>
+   ```
+   CLI 會把新目標以 `seen` 併入熟練度，既有項目只追加 `lessonPlanIds`，不重設進度。
+6. 執行 `aoa-english validate <workspace>`，修正所有錯誤（並檢視相似 grammar ID 的警告）。
+7. 告訴使用者：「新課綱已萃取完成，請家長在工作台的『進度』頁確認課綱內容。」確認後即可交棒給 [english-coach](../english-coach/SKILL.md) 編排互動劇集。

@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "1.0.0",
+  "episodeId": "2026-11-30-charizard-flight",
+  "title": "Charizard Air: A Bumpy Ride!",
+  "worldTheme": "Pokemon adventure",
+  "sourceLessonIds": [
+    "61bbd07fbbbebdec8ed71e21"
+  ],
+  "targetIds": [
+    "vocab:bumpy",
+    "vocab:nervous",
+    "vocab:seatbelt",
+    "grammar:past-feeling-when-clause"
+  ],
+  "usedLifeEventIds": [
+    "life-2026-11-28-hsr"
+  ],
+  "missionCheckIn": {
+    "missionId": "mission-001",
+    "line": "Did you get to try 'It tastes like...' at dinner yesterday?"
+  },
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "Pip",
+      "sceneEmoji": "✈️⚡",
+      "text": "Whoa! Hold on tight! The sky is getting super bumpy!",
+      "targetIds": [
+        "vocab:bumpy",
+        "grammar:past-feeling-when-clause"
+      ],
+      "keywords": [
+        "bumpy"
+      ],
+      "hintZh": "天空開始劇烈晃動了！",
+      "promptType": "speak_or_choose",
+      "question": "How did you feel when the clouds started shaking?",
+      "scaffolding": {
+        "level": 2,
+        "starters": [],
+        "missionBadges": [
+          "bumpy"
+        ]
+      },
+      "branches": [
+        {
+          "id": "b1",
+          "matchKeywords": [
+            "nervous",
+            "scared",
+            "afraid"
+          ],
+          "reply": "Me too! I was nervous when the wind pushed us, but Charizard kept us safe!"
+        },
+        {
+          "id": "b2",
+          "matchKeywords": [
+            "excited",
+            "fun",
+            "cool"
+          ],
+          "reply": "You are so brave! You were excited even when the ride was bumpy!"
+        }
+      ],
+      "fallbackReply": "Got it! That sounds like a wild moment up in the clouds!"
+    },
+    {
+      "id": "t2",
+      "speaker": "Pip",
+      "sceneEmoji": "🔒",
+      "text": "Quick! What do we put on before a bumpy ride?",
+      "targetIds": [
+        "vocab:seatbelt"
+      ],
+      "keywords": [
+        "seatbelt"
+      ],
+      "hintZh": "顛簸前要先做什麼？",
+      "promptType": "choose",
+      "question": "What should we do?",
+      "scaffolding": {
+        "level": 1,
+        "starters": [
+          "Put on my seatbelt!",
+          "Hold my snacks!"
+        ],
+        "missionBadges": []
+      },
+      "branches": [
+        {
+          "id": "b1",
+          "matchKeywords": [
+            "seatbelt",
+            "belt"
+          ],
+          "reply": "Click! Seatbelts on. Now we are safe!"
+        }
+      ],
+      "fallbackReply": "Good idea! And let's put on our seatbelts too!"
+    },
+    {
+      "id": "t3",
+      "speaker": "Pip",
+      "sceneEmoji": "😬",
+      "text": "My wings are shaking a little. Are you okay?",
+      "targetIds": [
+        "vocab:nervous"
+      ],
+      "keywords": [
+        "nervous"
+      ],
+      "hintZh": "你還好嗎？",
+      "promptType": "speak",
+      "question": "How do you feel right now?",
+      "scaffolding": {
+        "level": 1,
+        "starters": [
+          "I feel a little nervous.",
+          "I feel great!"
+        ],
+        "missionBadges": []
+      },
+      "branches": [
+        {
+          "id": "b1",
+          "matchKeywords": [
+            "nervous",
+            "scared"
+          ],
+          "reply": "It's okay to feel nervous. Let's breathe together!"
+        }
+      ],
+      "fallbackReply": "Thanks for telling me!"
+    },
+    {
+      "id": "t4",
+      "speaker": "Pip",
+      "sceneEmoji": "🛬",
+      "text": "We landed! Remember your train trip last weekend?",
+      "targetIds": [
+        "grammar:past-feeling-when-clause"
+      ],
+      "keywords": [
+        "train"
+      ],
+      "hintZh": "還記得上週末搭高鐵嗎？",
+      "promptType": "speak",
+      "question": "How did you feel when the train went super fast?",
+      "scaffolding": {
+        "level": 1,
+        "starters": [
+          "I was happy when the train started.",
+          "I was surprised when it went so fast."
+        ],
+        "missionBadges": []
+      },
+      "branches": [
+        {
+          "id": "b1",
+          "matchKeywords": [
+            "happy",
+            "excited"
+          ],
+          "reply": "I was happy when we landed, too!"
+        }
+      ],
+      "fallbackReply": "What a trip! I was so excited when I heard about it."
+    },
+    {
+      "id": "t5",
+      "speaker": "Pip",
+      "sceneEmoji": "🌈",
+      "text": "That was the best bumpy ride ever. See you next time, captain!",
+      "targetIds": [
+        "vocab:bumpy"
+      ],
+      "keywords": [
+        "bumpy"
+      ],
+      "hintZh": "下次見！"
+    }
+  ],
+  "closingMission": {
+    "id": "mission-002",
+    "promptZh": "今天搭車或走路遇到顛簸不平的地方，試著說一句：It's bumpy!",
+    "targetExpression": "It's bumpy!"
+  },
+  "createdAt": "2026-11-30T08:00:00Z"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "nickname": "Alex",
+  "ageGroup": "elementary_mid",
+  "nativeLanguage": "zh-TW",
+  "englishRatio": 0.7,
+  "interests": [
+    "Pokemon",
+    "Minecraft",
+    "Dinosaurs",
+    "Travel"
+  ],
+  "favoritePersona": {
+    "name": "Pip",
+    "role": "Friendly adventure buddy who loves exploring new worlds",
+    "voiceHint": "en-US cheerful"
+  },
+  "recentLifeEvents": [
+    {
+      "id": "life-2026-11-28-hsr",
+      "date": "2026-11-28",
+      "note": "週末跟家人去搭高鐵旅行"
+    },
+    {
+      "id": "life-2026-11-29-dumplings",
+      "date": "2026-11-29",
+      "note": "第一次自己包水餃"
+    }
+  ],
+  "updatedAt": "2026-11-29T15:00:00Z"
+}

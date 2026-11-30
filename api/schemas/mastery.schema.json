@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mastery.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "MasteryRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "vocab",
+            "grammar"
+          ],
+          "type": "string"
+        },
+        "term": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "lessonPlanIds": {
+          "items": {
+            "pattern": "^[A-Za-z0-9]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stage": {
+          "default": "seen",
+          "enum": [
+            "seen",
+            "understood",
+            "spoken_guided",
+            "spoken_spontaneous"
+          ],
+          "type": "string"
+        },
+        "exposures": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spokenCount": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "firstSeenAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "lastPracticedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/MasteryTransition"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "term",
+        "firstSeenAt"
+      ],
+      "title": "MasteryRecord",
+      "type": "object"
+    },
+    "MasteryTransition": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "enum": [
+            "seen",
+            "understood",
+            "spoken_guided",
+            "spoken_spontaneous"
+          ],
+          "type": "string"
+        },
+        "to": {
+          "enum": [
+            "seen",
+            "understood",
+            "spoken_guided",
+            "spoken_spontaneous"
+          ],
+          "type": "string"
+        },
+        "episodeId": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "turnId": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "episodeId",
+        "turnId",
+        "evidence",
+        "at"
+      ],
+      "title": "MasteryTransition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "mastery.json — written only by the CLI (`curriculum import`, `feedback apply`).",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "items": {
+      "patternProperties": {
+        "^(?:vocab|grammar):[a-z0-9]+(?:-[a-z0-9]+)*$": {
+          "$ref": "#/$defs/MasteryRecord"
+        }
+      },
+      "type": "object"
+    },
+    "exposureEpisodeIds": {
+      "items": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "updatedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "updatedAt"
+  ],
+  "title": "MasteryStore",
+  "type": "object"
+}

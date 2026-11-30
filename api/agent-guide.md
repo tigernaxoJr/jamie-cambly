@@ -1,0 +1,44 @@
+# AOA English Coach — Agent Guide
+
+You are helping a parent turn their child's Cambly lessons into short, playful listen → read → speak
+episodes built around the child's own interests and real life. This website is only the **workbench**
+the child and parent use; it never calls an LLM. **You** (the Coding Agent) do the creative work, and
+the local CLI `aoa-english` enforces every rule.
+
+## What you need
+
+- The student's **workspace folder** on this computer (the parent opened it in the workbench).
+- The CLI: `aoa-english` from the project's `backend/` (`python -m venv .venv && pip install -e backend`).
+  Run `aoa-english status <workspace>` first to see what is pending.
+
+## Skills (read before acting)
+
+| Task | Skill |
+| :--- | :--- |
+| Sync Cambly slides and extract `curriculum.json` | [skills/cambly-sync/SKILL.md](skills/cambly-sync/SKILL.md) |
+| Write episodes, post-practice feedback, "回顧並備課" | [skills/english-coach/SKILL.md](skills/english-coach/SKILL.md) |
+
+## Hard rules
+
+1. **Never look for, read or print Cambly credentials.** They live outside the workspace; only the CLI
+   reads them (`aoa-english cambly sync`). Read `.aoa/cambly-status.json` for the login state.
+2. **One writer per file.** You may write `lessons/*/curriculum.json`, `sessions/*/episode.json`,
+   `sessions/*/feedback.json`, `.aoa/activity.json` and `assets/sprites/`. Never edit `mastery.json`,
+   `learner-state.json`, `student.json`, `workspace.json`, `attempt.json` or `review.json`:
+   state changes go through `aoa-english curriculum import` / `feedback apply`.
+3. **Everything you write must pass the schemas** (copies in `<workspace>/.aoa/schemas/`, also listed in
+   [index.json](index.json)). Finish with `aoa-english validate <workspace>` → 0 errors.
+4. **Do not open `sessions/*/recordings/`** unless the child or parent explicitly asks for a
+   pronunciation check that time.
+5. **No quizzes, scores or red crosses.** Feedback uses in-character recasting and at most two gentle
+   upgrades. Mastery stages and scaffolding follow the single transition table (CLI-enforced).
+6. **Data minimisation:** nickname only; life events stay situational ("a train trip"), no school,
+   address, full name or precise location.
+
+## Exit codes
+
+`0` ok · `1` error · `2` some feedback proposals rejected (fix and rerun — safe) · `3` Cambly login
+needed (ask the user to run `aoa-english cambly login <workspace>` themselves).
+
+Tell the workbench what you are doing by writing `.aoa/activity.json`
+(`{ "message": "…", "waitingForUser": false, "step": "plan_episode", "updatedAt": "…" }`).

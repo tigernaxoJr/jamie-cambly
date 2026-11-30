@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workspace.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "SpeechSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "ttsTier": {
+          "default": "tier0_browser",
+          "enum": [
+            "tier0_browser",
+            "tier1_edge",
+            "tier2_local"
+          ],
+          "type": "string"
+        },
+        "asrTier": {
+          "default": "tier0_browser",
+          "enum": [
+            "tier0_browser",
+            "tier1_faster_whisper"
+          ],
+          "type": "string"
+        },
+        "speechRate": {
+          "default": 0.9,
+          "maximum": 1.5,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "onlineTtsConsent": {
+          "default": false,
+          "type": "boolean"
+        },
+        "onlineAsrConsent": {
+          "default": false,
+          "type": "boolean"
+        },
+        "localModelInstallConsent": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "title": "SpeechSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "workspace.json — speech tiers and consent records (parent edits in the workbench).",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "workspaceId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "mode": {
+      "default": "A",
+      "enum": [
+        "A",
+        "B"
+      ],
+      "type": "string"
+    },
+    "speech": {
+      "$ref": "#/$defs/SpeechSettings"
+    },
+    "updatedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "updatedAt"
+  ],
+  "title": "WorkspaceConfig",
+  "type": "object"
+}

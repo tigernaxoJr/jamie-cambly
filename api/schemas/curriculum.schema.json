@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "curriculum.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "GrammarTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^grammar:[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "pattern": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "explanationZh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "examples": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sourceSlides": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "pattern",
+        "explanationZh"
+      ],
+      "title": "GrammarTarget",
+      "type": "object"
+    },
+    "VocabTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^vocab:[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "lemma": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "term": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "forms": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "partOfSpeech": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "meaningZh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "vividCue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sourceExample": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sourceSlides": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "lemma",
+        "term",
+        "forms",
+        "meaningZh"
+      ],
+      "title": "VocabTarget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "curriculum.json — extracted by the Agent from slides, merged into mastery via `curriculum import`.",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "lessonPlanId": {
+      "pattern": "^[A-Za-z0-9]+$",
+      "type": "string"
+    },
+    "curriculumTitle": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lessonIndex": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "topic": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "targetVocab": {
+      "items": {
+        "$ref": "#/$defs/VocabTarget"
+      },
+      "type": "array"
+    },
+    "targetGrammar": {
+      "items": {
+        "$ref": "#/$defs/GrammarTarget"
+      },
+      "type": "array"
+    },
+    "extractedAt": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "lessonPlanId",
+    "lessonIndex",
+    "title",
+    "extractedAt"
+  ],
+  "title": "LessonCurriculum",
+  "type": "object"
+}
