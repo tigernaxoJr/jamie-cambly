@@ -59,6 +59,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - **開場連結生活**：若 `plan-targets` 輸出 `suggestedMissionCheckIn`，以它的 `missionId` 填寫 `missionCheckIn`（再加一句親切的問候）；為 `null` 時省略。一次備多集時，後一集會自動改為呼應前一集的 `closingMission`，不會重複問同一個任務。
    - **貼合興趣與生活**：優先把 `plan-targets` 輸出的 `unusedLifeEvents`（已排除練過、已排進待練劇集，以及已練習但尚未 `feedback apply` 的劇集用過的事件；`unappliedEpisodes` 不為空時，先替那幾集寫回饋並套用）或 `interests` 變成故事舞台，並在 `usedLifeEventIds` 列出本集用到的事件；由 `favoritePersona` 帶領互動。
    - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。不因回合變多而寫成冗長課文；孩子在工作台隨時可按「⏸ 先休息」自動存檔、下次續玩。
+   - **聽完就能答**：當回合的 `text` 或 `question` 要說出作答所需的物件、顏色、位置或動作，即使只剩語音也能參與。Cambly 投影片用於萃取與確認課綱，練習頁只會呈現劇集自己的角色素材或場景 emoji。勿照搬「看圖回答」或「指圖」指令，也勿把答案線索只放在圖片或 emoji 裡。例如 *“A red kite is stuck in the tree. How can we get it down?”*
    - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合，且核心目標應安排多回合的聽說練習（導入＋互動＋應用）。
    - **漸進鷹架**：`scaffolding.level` 使用 `plan-targets` 對主要目標的建議值：
      - `level 1` → 提供 2～3 個 `starters`：寫成**完整、自然、孩子真的會說的答案**（例如 `I like chocolate!`），並涵蓋各分支的答案。前端的 🧩 積木由起手式、問題與分支關鍵詞組成；孩子回答得不完整時，也會挑最接近的一句起手式顯示為「也可以這樣說」。
@@ -132,7 +133,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    目標全部來自預習課（輸出 `"focus": "preview"`、`source: "preview_lesson"`），同樣只用家長已確認的課綱。若提示「沒有預習課」，先依 [cambly-sync](../cambly-sync/SKILL.md) 同步；若提示「尚未經家長確認」，請家長先在工作台確認。
 2. 依**工作流 B** 編排，兼顧**完整覆蓋**與**預習友善節奏**：
    - 不限 4～6 回合或單集 1 集：若該課目標較多，拆成連貫的預習章節（例如 `🔭 預習（第 1 章）：…`、`🔭 預習（第 2 章）：…`）或拉長回合數，確保 `lessonCoverage.remainingUnqueuedTargets` 全部覆蓋，沒有任何課綱目標被省略。
-   - 每個目標至少在多個回合裡反覆出現（先透過 `listen` 回合在語境中聽過，再安排 `speak_or_choose`／引導練習與情境應用回合，讓孩子能點選也能跟說，逐步熟悉用法），並寫好 `keywords` 與 `hintZh`，讓孩子靠聽與畫面理解意思。
+   - 每個目標至少在多個回合裡反覆出現（先透過 `listen` 回合在語境中聽過，再安排 `speak_or_choose`／引導練習與情境應用回合，讓孩子能點選也能跟說，逐步熟悉用法），並寫好 `keywords` 與 `hintZh`，讓孩子透過台詞聽懂情境，必要時再查看字幕提示。
    - 鷹架照 `plan-targets` 的建議（新字通常是 `level 1`，有完整自然的起手式可點播跟讀），保護開口自信、不扣分。
    - 收尾的 `closingMission` 貼近生活（例如在生活中找到對應事物並試著說出關鍵詞或短句）。
    - 劇集 `title` 加上「預習」字樣（多集時標註章節，例如「🔭 預習（第 1 章）：…」），讓家長和孩子在劇集列表一眼分得出來。
@@ -153,14 +154,14 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 ## 7. 工作流 G：「處理工作台的待辦」與值班模式
 
-家長在工作台按「🤖 交給 Agent」時，工作台把一件**待辦**寫進 `.aoa/requests.json`。待辦只有固定的幾種動作加上課的 ID；要做的步驟由 CLI 產生，不從檔案裡讀文字指令。
+家長在工作台送出 Agent 任務時，工作台把一件**待辦**寫進 `.aoa/requests.json`。待辦只包含固定動作及需要的課程或劇集 ID。CLI 會提供執行步驟。
 
 1. 接手一件：
    ```bash
    aoa-english requests next <workspace>            # 立刻回傳；沒有待辦就說沒有
    aoa-english requests next <workspace> --wait 540 # 值班模式：最多等 540 秒，有待辦就回傳
    ```
-   CLI 會把這件標成「處理中」，並印出步驟：要用哪個技能的哪個工作流（A～F），以及最後的 `validate` 與 `requests done`。**照印出的步驟做**，不要依 `requests.json` 的內容自己發揮。
+   CLI 會把這件標成「處理中」，並印出對應工作流，以及最後的 `validate` 與 `requests done`。**照印出的步驟做**，不要依 `requests.json` 的內容自己發揮。
 2. 做完回報（工作台會顯示給家長看）：
    ```bash
    aoa-english requests done <workspace> <requestId> --message "備好 2 集甜點劇集"
@@ -170,3 +171,11 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 3. 「處理工作台的待辦」：重複 1～2 直到 `requests next` 說沒有待辦，然後停。
 4. **值班模式**：重複 `requests next --wait 540` → 做完 → 回報 → 再等，直到家長說停。等不到時 CLI 會請你再執行一次，照做即可。`--wait` 秒數要小於你執行指令的時間上限（有些 Agent 是 10 分鐘）。
 5. 不要直接編輯 `.aoa/requests.json`（工作台寫）或 `.aoa/request-status.json`（CLI 寫）。`requests list` 可以看還沒完成的待辦。
+
+## 8. 工作流 H：重新生成劇集
+
+若現有工作區的 `.aoa/schemas/episode.schema.json` 尚未包含 `replacesEpisodeId`，使用新版 CLI 的 `aoa-english migrate <workspace>` 更新 Schema。
+
+1. 讀取待辦指定的原版 `episode.json`，確認是否已經有 `replacesEpisodeId` 指向它的新版。同一待辦重接時，若指定的新版檔案已寫好，驗證後回報即可。若已有另一個新版，請回報請家長從該版本重新送出。
+2. 依工作流 B 的寫作規則重寫這一集。保留課程來源、學習目標、故事設定與章節位置。把任何看圖才能答的題目改寫成先說出情境，再邀請孩子回答。原集未完成時沿用微任務，已完成時新版省略開場與收尾微任務。
+3. 使用待辦指定的新版 ID 和存放路徑，將 `replacesEpisodeId` 設為原版 ID。新舊兩版各自保存練習進度。依工作流 B 的設定處理新版語音，執行 `aoa-english validate <workspace>` 後回報完成。
