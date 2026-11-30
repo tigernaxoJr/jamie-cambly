@@ -62,6 +62,18 @@
           "minLength": 1,
           "type": "string"
         },
+        "questionZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Traditional Chinese for `question`, shown only when the child taps 中文. Same meaning in natural wording (keep a '___' gap as '＿＿'); it must not give the answer away."
+        },
         "options": {
           "description": "choice: 2-4 options; true_false: exactly 2 (e.g. True / False); order: none. Exactly one correct.",
           "items": {
@@ -88,6 +100,18 @@
           ],
           "default": null,
           "description": "order only (required): why the sentence goes in this order, shown when the child misses it and when they finish."
+        },
+        "sentenceZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "order only: Traditional Chinese for the finished sentence (the parts joined), so the child knows what they are building. Shown only when the child taps 中文."
         },
         "reply": {
           "anyOf": [
@@ -120,6 +144,18 @@
         "text": {
           "minLength": 1,
           "type": "string"
+        },
+        "textZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Traditional Chinese for `text`, shown under the option only when the child taps 中文. Short and plain; for True / False write 對 / 不對. Never hint which option is correct."
         },
         "correct": {
           "default": false,
@@ -332,6 +368,18 @@
           ],
           "default": null
         },
+        "questionZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Traditional Chinese for `question`, shown only when the child taps 中文. Same meaning in natural wording; it must not give an answer away."
+        },
         "scaffolding": {
           "anyOf": [
             {
@@ -370,7 +418,14 @@
             }
           ],
           "default": null,
-          "description": "Required when promptType is 'check', and only then."
+          "description": "The scene's first guided question. Required when promptType is 'check', and only then."
+        },
+        "moreChecks": {
+          "description": "More guided questions about the same scene, asked in order after `check` (only with promptType 'check'). As many as help this child learn, usually one to three in all; never ask the same thing twice.",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -405,7 +460,7 @@
         }
       ],
       "default": null,
-      "description": "The earlier version of this episode, whose practice records stay with it."
+      "description": "The earlier version this one replaces. The earlier version is deleted as soon as nothing needs it any more."
     },
     "title": {
       "minLength": 1,

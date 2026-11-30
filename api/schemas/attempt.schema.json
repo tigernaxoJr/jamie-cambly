@@ -118,6 +118,13 @@
           ],
           "default": null,
           "description": "Present when response_mode is 'picked'."
+        },
+        "moreChecks": {
+          "description": "How the child went through the turn's `moreChecks`, in order; only the ones they got to.",
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "type": "array"
         }
       },
       "required": [

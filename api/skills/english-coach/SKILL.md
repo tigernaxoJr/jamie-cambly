@@ -60,7 +60,8 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - **貼合興趣與生活**：優先把 `plan-targets` 輸出的 `unusedLifeEvents`（已排除練過、已排進待練劇集，以及已練習但尚未 `feedback apply` 的劇集用過的事件；`unappliedEpisodes` 不為空時，先替那幾集寫回饋並套用）或 `interests` 變成故事舞台，並在 `usedLifeEventIds` 列出本集用到的事件；由 `favoritePersona` 帶領互動。
    - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。不因回合變多而寫成冗長課文；孩子在工作台隨時可按「⏸ 先休息」自動存檔、下次續玩。
    - **聽完就能答**：當回合的 `text` 或 `question` 要說出作答所需的物件、顏色、位置或動作，即使只剩語音也能參與。Cambly 投影片用於萃取與確認課綱，練習頁只會呈現劇集自己的角色素材或場景 emoji。勿照搬「看圖回答」或「指圖」指令，也勿把答案線索只放在圖片或 emoji 裡。例如 *“A red kite is stuck in the tree. How can we get it down?”*
-   - **練習形式要有變化**：不要整集都是「角色問一個開放問題，孩子說說看」。互動回合至少三分之一是引導題（`promptType: "check"`，內容寫在 `check`），且整集混用至少兩種 `kind`：
+   - **每一幕都要有題目**：不要寫只播台詞、孩子聽完就按「下一幕」的幕（不要用 `promptType: "listen"`），開場和結尾也一樣。導入階段用 `true_false`／`choice` 確認孩子聽懂，結尾用一題輕鬆的回顧或開口說。系統版產生劇集時會檢查，有幕沒題目就退回請你重寫。
+   - **練習形式要有變化**：不要整集都是「角色問一個開放問題，孩子說說看」。題型和題數由你依教學需要決定，不設固定比例。引導題用 `promptType: "check"`，第一題寫在 `check`，**同一幕想再問幾題就用 `moreChecks` 依序補上**（例如先 `true_false` 確認聽懂、再 `choice` 認詞、再 `order` 排句型；不要重複問同一件事；開口說的題目另開一個回合）。`kind` 有三種：
      - `choice`（單選，2～4 個選項；題目可用 `___` 當情境填空）：確認孩子聽懂詞義或選出合適的說法。
      - `true_false`（是非，剛好 2 個選項，如 `True`／`False`）：問一句關於剛剛台詞的敘述，孩子判斷對不對，最適合導入階段和容易混淆的細節。
      - `order`（排句序，`parts` 是 3～8 個詞或詞塊，依正確順序寫，前端會打亂）：練句型的字序，例如 `["I was nervous", "when", "it got", "bumpy"]`。
@@ -76,15 +77,20 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
        "check": {
          "kind": "choice",
          "question": "Which word means the ride is shaking up and down?",
+         "questionZh": "哪個字是說這趟飛行一直上下搖晃？",
          "options": [
-           { "id": "a", "text": "bumpy", "correct": true, "whyZh": "對！bumpy 就是路面或飛行一直上下顛簸，Pip 說 shaking up and down 就是在形容它。" },
-           { "id": "b", "text": "nervous", "whyZh": "nervous 是「緊張」，形容人的心情；這裡 Pip 在說飛行本身的感覺，不是心情。" },
-           { "id": "c", "text": "quiet", "whyZh": "quiet 是「安靜」。顛簸的時候通常很吵，Pip 還說 Hold on! 呢。" }
+           { "id": "a", "text": "bumpy", "textZh": "顛簸的", "correct": true, "whyZh": "對！bumpy 就是路面或飛行一直上下顛簸，Pip 說 shaking up and down 就是在形容它。" },
+           { "id": "b", "text": "nervous", "textZh": "緊張的", "whyZh": "nervous 是「緊張」，形容人的心情；這裡 Pip 在說飛行本身的感覺，不是心情。" },
+           { "id": "c", "text": "quiet", "textZh": "安靜的", "whyZh": "quiet 是「安靜」。顛簸的時候通常很吵，Pip 還說 Hold on! 呢。" }
          ],
          "reply": "Yes! It is so bumpy today. Let's hold on tight!"
        }
      }
      ```
+   - **題目的中文對照（孩子按「🌐 中文」才顯示，預設不顯示）**：每個互動回合都要附上，聽不懂英文題目的孩子才有台階：
+     - 開放題（`speak`／`choose`／`speak_or_choose`）：`questionZh`。
+     - 引導題：`check.questionZh`，加上每個選項的 `textZh`（`true_false` 寫 `對`／`不對`）；`order` 另寫 `check.sentenceZh`（排好的整句是什麼意思）。
+     - 只翻意思，用自然的繁體中文；**不能洩漏答案**（例如不要在選項中文旁加「正確」），也不取代 `whyZh` 的解釋。欄位都是可選的，但沒寫的題目按中文只會看到「還沒有中文對照」。
    - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合，且核心目標應安排多回合的聽說練習（導入＋互動＋應用）。
    - **漸進鷹架**：`scaffolding.level` 使用 `plan-targets` 對主要目標的建議值：
      - `level 1` → 提供 2～3 個 `starters`：寫成**完整、自然、孩子真的會說的答案**（例如 `I like chocolate!`），並涵蓋各分支的答案。前端的 🧩 積木由起手式、問題與分支關鍵詞組成；孩子回答得不完整時，也會挑最接近的一句起手式顯示為「也可以這樣說」。
@@ -160,7 +166,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    目標全部來自預習課（輸出 `"focus": "preview"`、`source: "preview_lesson"`），同樣只用家長已確認的課綱。若提示「沒有預習課」，先依 [cambly-sync](../cambly-sync/SKILL.md) 同步；若提示「尚未經家長確認」，請家長先在工作台確認。
 2. 依**工作流 B** 編排，兼顧**完整覆蓋**與**預習友善節奏**：
    - 不限 4～6 回合或單集 1 集：若該課目標較多，拆成連貫的預習章節（例如 `🔭 預習（第 1 章）：…`、`🔭 預習（第 2 章）：…`）或拉長回合數，確保 `lessonCoverage.remainingUnqueuedTargets` 全部覆蓋，沒有任何課綱目標被省略。
-   - 每個目標至少在多個回合裡反覆出現（先透過 `listen` 回合在語境中聽過，再安排 `speak_or_choose`／引導練習與情境應用回合，讓孩子能點選也能跟說，逐步熟悉用法），並寫好 `keywords` 與 `hintZh`，讓孩子透過台詞聽懂情境，必要時再查看字幕提示。
+   - 每個目標至少在多個回合裡反覆出現（先用 `true_false`／`choice` 引導題確認孩子在語境中聽懂，再安排 `speak_or_choose`／引導練習與情境應用回合，讓孩子能點選也能跟說，逐步熟悉用法），並寫好 `keywords` 與 `hintZh`，讓孩子透過台詞聽懂情境，必要時再查看字幕提示。
    - 鷹架照 `plan-targets` 的建議（新字通常是 `level 1`，有完整自然的起手式可點播跟讀），保護開口自信、不扣分。
    - 收尾的 `closingMission` 貼近生活（例如在生活中找到對應事物並試著說出關鍵詞或短句）。
    - 劇集 `title` 加上「預習」字樣（多集時標註章節，例如「🔭 預習（第 1 章）：…」），讓家長和孩子在劇集列表一眼分得出來。
@@ -205,4 +211,4 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 
 1. 讀取待辦指定的原版 `episode.json`，確認是否已經有 `replacesEpisodeId` 指向它的新版。同一待辦重接時，若指定的新版檔案已寫好，驗證後回報即可。若已有另一個新版，請回報請家長從該版本重新送出。
 2. 依工作流 B 的寫作規則重寫這一集。保留課程來源、學習目標、故事設定與章節位置。把任何看圖才能答的題目改寫成先說出情境，再邀請孩子回答。原集未完成時沿用微任務，已完成時新版省略開場與收尾微任務。
-3. 使用待辦指定的新版 ID 和存放路徑，將 `replacesEpisodeId` 設為原版 ID。新舊兩版各自保存練習進度。依工作流 B 的設定處理新版語音，執行 `aoa-english validate <workspace>` 後回報完成。
+3. 使用待辦指定的新版 ID 和存放路徑，將 `replacesEpisodeId` 設為原版 ID。系統版會在新版備好後刪除舊版，模式 A 則兩版並存，各自保存練習進度。依工作流 B 的設定處理新版語音，執行 `aoa-english validate <workspace>` 後回報完成。

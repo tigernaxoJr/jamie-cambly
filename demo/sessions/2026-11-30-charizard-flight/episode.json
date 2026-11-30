@@ -35,6 +35,7 @@
       "hintZh": "天空開始劇烈晃動了！",
       "promptType": "speak_or_choose",
       "question": "How did you feel when the clouds started shaking?",
+      "questionZh": "雲開始搖晃的時候，你覺得怎麼樣？",
       "scaffolding": {
         "level": 2,
         "starters": [],
@@ -78,6 +79,7 @@
       "hintZh": "顛簸前要先做什麼？",
       "promptType": "choose",
       "question": "What should we do?",
+      "questionZh": "我們該怎麼做？",
       "scaffolding": {
         "level": 1,
         "starters": [
@@ -112,6 +114,7 @@
       "hintZh": "你還好嗎？",
       "promptType": "speak",
       "question": "How do you feel right now?",
+      "questionZh": "你現在覺得怎麼樣？",
       "scaffolding": {
         "level": 1,
         "starters": [
@@ -146,6 +149,7 @@
       "hintZh": "還記得上週末搭高鐵嗎？",
       "promptType": "speak",
       "question": "How did you feel when the train went super fast?",
+      "questionZh": "火車開得超快的時候，你覺得怎麼樣？",
       "scaffolding": {
         "level": 1,
         "starters": [
