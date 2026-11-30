@@ -56,7 +56,7 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
    - **短句自然口語**：每幕 2～4 句自然英文，標出 `keywords` 與精簡 `hintZh`（支援聽力先行三段字幕）。
    - **回合與目標**：每個回合的 `targetIds` 第一個為主要目標；每個 episode 目標至少出現在一個回合。
    - **漸進鷹架**：`scaffolding.level` 使用 `plan-targets` 對主要目標的建議值：
-     - `level 1` → 提供 2～3 個 `starters`
+     - `level 1` → 提供 2～3 個 `starters`：寫成**完整、自然、孩子真的會說的答案**（例如 `I like chocolate!`），並涵蓋各分支的答案。前端的 🧩 積木由起手式、問題與分支關鍵詞組成；孩子回答得不完整時，也會挑最接近的一句起手式顯示為「也可以這樣說」。
      - `level 2` → 只提供 `missionBadges`，`starters` 留空
      - `level 3` → 兩者皆留空
    - **分支回覆要示範目標句型**：每個互動回合準備 2～3 組 `branches` 與 `fallbackReply`。模式 A 無法即時重述學生原句，所以每個回覆都要自然**示範**目標用法（例如 *"Me too! I **was** nervous when…"*）。分支只改變回覆，不改變後續劇情順序。
