@@ -213,3 +213,11 @@ description: AOA 生活化英文互動教練技能。結合 Cambly 課綱、學�
 1. 讀取待辦指定的原版 `episode.json`，確認是否已經有 `replacesEpisodeId` 指向它的新版。同一待辦重接時，若指定的新版檔案已寫好，驗證後回報即可。若已有另一個新版，請回報請家長從該版本重新送出。
 2. 依工作流 B 的寫作規則重寫這一集。保留課程來源、學習目標、故事設定與章節位置。把任何看圖才能答的題目改寫成先說出情境，再邀請孩子回答。原集未完成時沿用微任務，已完成時新版省略開場與收尾微任務。
 3. 使用待辦指定的新版 ID 和存放路徑，將 `replacesEpisodeId` 設為原版 ID。系統版會在新版備好後刪除舊版，模式 A 則兩版並存，各自保存練習進度。依工作流 B 的設定處理新版語音，執行 `aoa-english validate <workspace>` 後回報完成。
+
+## 9. 工作流 I：重新規劃整課劇集
+
+「重新生成劇集」（工作流 H）是一集對一集改寫，沿用原集所有目標，集數不會變少。要把一課的集數縮回合理範圍（例如規範改了、或原本一集塞太多目標），改用這個流程：
+
+1. 執行 `aoa-english episodes discard <workspace> --lesson <slug>`：只刪這一課**還沒開始練習**的劇集。已完成或進行中的劇集一律保留，所以不會丟掉孩子的練習紀錄。可先加 `--dry-run` 看會刪哪些。
+2. 執行 `aoa-english plan-targets <workspace> --lesson <slug> --all`，依工作流 B 重新編排：每集約 6 個重點目標，視份量拆成連貫章節，直到 `lessonCoverage.remainingUnqueuedTargets` 為空。
+3. 全部寫好後執行 `aoa-english validate <workspace>` 並回報。第 2 步沒做完就中斷時，告訴家長這一課現在有幾集，不要假裝完成。

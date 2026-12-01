@@ -18,6 +18,7 @@
             "sync_lesson",
             "preview",
             "lesson_episodes",
+            "replan_episodes",
             "fix_curriculum",
             "regenerate_episode"
           ],
