@@ -30,7 +30,8 @@
       "enum": [
         "codex",
         "claude",
-        "agy"
+        "agy",
+        "remote"
       ],
       "type": "string"
     },

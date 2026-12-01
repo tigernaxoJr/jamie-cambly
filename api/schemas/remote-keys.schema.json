@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "remote-keys.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "$defs": {
+    "RemoteKeyView": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lastUsedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expired": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "createdAt"
+      ],
+      "title": "RemoteKeyView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "GET /system-api/remote-keys — the keys of the signed-in student, and where the Agent connects.",
+  "properties": {
+    "keys": {
+      "items": {
+        "$ref": "#/$defs/RemoteKeyView"
+      },
+      "type": "array"
+    },
+    "maxKeys": {
+      "default": 3,
+      "type": "integer"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "waiting": {
+      "default": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "keys",
+    "endpoint"
+  ],
+  "title": "RemoteKeyList",
+  "type": "object"
+}

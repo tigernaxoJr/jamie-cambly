@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "remote-key-created.schema.json",
+  "x-schemaVersion": "1.0.0",
+  "additionalProperties": false,
+  "description": "POST /system-api/remote-keys — the only time the key itself is returned.",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "expiresAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lastUsedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expired": {
+      "default": false,
+      "type": "boolean"
+    },
+    "key": {
+      "type": "string"
+    },
+    "endpoint": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "createdAt",
+    "key",
+    "endpoint"
+  ],
+  "title": "RemoteKeyCreated",
+  "type": "object"
+}
