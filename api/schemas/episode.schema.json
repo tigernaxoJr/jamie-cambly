@@ -307,6 +307,18 @@
           "minLength": 1,
           "type": "string"
         },
+        "textZh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Traditional Chinese for the whole of `text`, shown only when the child taps 中文 on the scene. Same meaning in natural wording; it must not give an answer away."
+        },
         "targetIds": {
           "description": "The first entry is the turn's primary target.",
           "items": {
