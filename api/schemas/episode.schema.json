@@ -478,6 +478,13 @@
       "minLength": 1,
       "type": "string"
     },
+    "minutes": {
+      "default": 15,
+      "description": "How long the child needs for this episode. 15 for an ordinary lesson; more (never over 25) only for a review or a lesson with a lot of ground, which then repeats each detail less. The scene and question counts must fit it.",
+      "maximum": 25,
+      "minimum": 5,
+      "type": "integer"
+    },
     "worldTheme": {
       "anyOf": [
         {
